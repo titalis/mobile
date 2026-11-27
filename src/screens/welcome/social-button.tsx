@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as AppleAuthentication from 'expo-apple-authentication';
-import { Platform, Pressable, StyleSheet, useColorScheme, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, useColorScheme, type StyleProp, type ViewStyle } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { radius, sizes, spacing } from '@/theme';
@@ -11,6 +11,9 @@ import { GoogleLogo } from './google-logo';
 type SocialButtonProps = {
   provider: 'google' | 'apple';
   onPress?: () => void;
+  /** Shows a spinner in place of the logo. */
+  loading?: boolean;
+  disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -26,7 +29,7 @@ const labels = {
  * "App patterns" board require. Only its height and corner radius follow our system.
  * Android has no official Apple button, so it gets our version with the Apple logo.
  */
-export function SocialButton({ provider, onPress, style }: SocialButtonProps) {
+export function SocialButton({ provider, onPress, loading = false, disabled = false, style }: SocialButtonProps) {
   const colors = useWelcomeColors();
   const scheme = useColorScheme();
 
@@ -40,8 +43,8 @@ export function SocialButton({ provider, onPress, style }: SocialButtonProps) {
             : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
         }
         cornerRadius={sizes.buttonLarge / 2}
-        onPress={onPress ?? (() => {})}
-        style={[styles.appleNative, style]}
+        onPress={disabled ? () => {} : (onPress ?? (() => {}))}
+        style={[styles.appleNative, disabled && styles.disabled, style]}
       />
     );
   }
@@ -53,6 +56,8 @@ export function SocialButton({ provider, onPress, style }: SocialButtonProps) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={labels[provider]}
+      accessibilityState={{ disabled, busy: loading }}
+      disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
@@ -60,10 +65,17 @@ export function SocialButton({ provider, onPress, style }: SocialButtonProps) {
           ? { backgroundColor: colors.googleButton, borderWidth: 1, borderColor: colors.googleButtonBorder }
           : { backgroundColor: colors.appleButton },
         pressed && styles.pressed,
+        disabled && !loading && styles.disabled,
         style,
       ]}
     >
-      {isGoogle ? <GoogleLogo size={20} /> : <Ionicons name="logo-apple" size={22} color={labelColor} />}
+      {loading ? (
+        <ActivityIndicator size="small" color={labelColor} />
+      ) : isGoogle ? (
+        <GoogleLogo size={20} />
+      ) : (
+        <Ionicons name="logo-apple" size={22} color={labelColor} />
+      )}
       <ThemedText variant="titleMedium" style={{ color: labelColor }}>
         {labels[provider]}
       </ThemedText>
@@ -83,6 +95,9 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.8,
+  },
+  disabled: {
+    opacity: 0.5,
   },
   appleNative: {
     width: '100%',

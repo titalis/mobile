@@ -11,6 +11,10 @@ import { SocialButton } from './social-button';
 
 type WelcomeProps = {
   onContinueWithGoogle?: () => void;
+  /** Shows a spinner on the Google button and disables both buttons. */
+  googlePending?: boolean;
+  /** Sign-in error to show above the buttons. */
+  error?: string | null;
   onContinueWithApple?: () => void;
   onOpenTerms?: () => void;
   onOpenPrivacy?: () => void;
@@ -19,6 +23,8 @@ type WelcomeProps = {
 /** Welcome / sign-in screen. Source: "Welcome · sign in" artboard on the design canvas. */
 export function Welcome({
   onContinueWithGoogle,
+  googlePending = false,
+  error,
   onContinueWithApple,
   onOpenTerms,
   onOpenPrivacy,
@@ -59,9 +65,26 @@ export function Welcome({
 
       <View style={styles.spacer} />
 
+      {error ? (
+        <ThemedText
+          variant="bodyMedium"
+          color="error"
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+          style={styles.error}
+        >
+          {error}
+        </ThemedText>
+      ) : null}
+
       <View style={styles.actions}>
-        <SocialButton provider="google" onPress={onContinueWithGoogle} />
-        <SocialButton provider="apple" onPress={onContinueWithApple} />
+        <SocialButton
+          provider="google"
+          onPress={onContinueWithGoogle}
+          loading={googlePending}
+          disabled={googlePending}
+        />
+        <SocialButton provider="apple" onPress={onContinueWithApple} disabled={googlePending} />
       </View>
 
       <ThemedText variant="bodySmall" color="onSurfaceVariant" style={styles.legal}>
@@ -123,6 +146,10 @@ const styles = StyleSheet.create({
   },
   actions: {
     gap: spacing.md,
+  },
+  error: {
+    marginBottom: spacing.md,
+    textAlign: 'center',
   },
   legal: {
     marginTop: spacing.lg,
