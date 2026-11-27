@@ -165,4 +165,4 @@ For text, use `<ThemedText variant="titleMedium" color="onSurfaceVariant">`. It 
 Work happens on branches and lands through pull requests; nothing is pushed to `main` directly.
 
 - [AGENTS.md](AGENTS.md): workflow, conventions and PR rules for humans and AI agents.
-- [.github/pull_request_template.md](.github/pull_request_template.md): every PR lists its routes, highlights navigation changes on the graph from [docs/navigation.md](docs/navigation.md), explains the change with diagrams, and includes test steps that an agent can run with the Android CLI.
+- [.github/pull_request_template.md](.github/pull_request_template.md): every PR lists its routes, highlights navigation changes on the graph from [docs/navigation.md](docs/navigation.md), explains the change with diagrams, and includes test steps in plain language that a person can follow and an agent can translate into Android or iOS commands.
