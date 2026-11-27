@@ -13,7 +13,7 @@ import { fonts, radius, sizes, spacing, useColors } from '@/theme';
 import { CART_TILE_MIN_HEIGHT, CartTile } from './cart-tile';
 import { FeatureCartCard } from './feature-cart-card';
 import { NewCartTile } from './new-cart-tile';
-import { ScanFab } from './scan-fab';
+import { ScanFab } from '@/components/scan-fab';
 import { SearchBar } from './search-bar';
 
 type HomeProps = {

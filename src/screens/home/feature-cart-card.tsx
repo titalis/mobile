@@ -1,10 +1,11 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { CartDetail, CartSummary } from '@/api/types';
+import { MemberAvatars } from '@/components/member-avatars';
 import { ThemedText } from '@/components/themed-text';
-import { estimatedTotal, initialOf } from '@/lib/cart';
+import { estimatedTotal } from '@/lib/cart';
 import { formatItemCount, formatPrice } from '@/lib/format';
-import { fonts, palette, radius, spacing, tabularNums, useColors } from '@/theme';
+import { fonts, radius, spacing, tabularNums, useColors } from '@/theme';
 
 type FeatureCartCardProps = {
   cart: CartSummary;
@@ -13,19 +14,10 @@ type FeatureCartCardProps = {
   onPress?: () => void;
 };
 
-// Avatar colors on the dark green card, in member order.
-const avatarColors = [
-  { background: palette.primary[80], ink: palette.primary[10] },
-  { background: palette.tertiary[80], ink: palette.tertiary[10] },
-  { background: palette.secondary[80], ink: palette.secondary[10] },
-];
-const MAX_AVATARS = 3;
-
 /** The dark green "Up next" card: the most recently changed cart. */
 export function FeatureCartCard({ cart, detail, onPress }: FeatureCartCardProps) {
   const colors = useColors();
   const estimate = detail ? estimatedTotal(detail) : null;
-  const members = detail?.members.slice(0, MAX_AVATARS) ?? [];
 
   const totalLabel = !detail
     ? '—'
@@ -49,27 +41,7 @@ export function FeatureCartCard({ cart, detail, onPress }: FeatureCartCardProps)
             {cart.name}
           </ThemedText>
         </View>
-        {members.length > 0 ? (
-          <View style={styles.avatars} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            {members.map((member, index) => {
-              const color = avatarColors[index % avatarColors.length];
-              return (
-                <View
-                  key={member.userId}
-                  style={[
-                    styles.avatar,
-                    { backgroundColor: color.background, borderColor: colors.feature },
-                    index > 0 && styles.avatarOverlap,
-                  ]}
-                >
-                  <ThemedText variant="labelMedium" style={[styles.bold, { color: color.ink }]}>
-                    {initialOf(member.name)}
-                  </ThemedText>
-                </View>
-              );
-            })}
-          </View>
-        ) : null}
+        <MemberAvatars members={detail?.members ?? []} ringColor={colors.feature} />
       </View>
 
       <View style={styles.bottom}>
@@ -114,20 +86,6 @@ const styles = StyleSheet.create({
   },
   bold: {
     fontFamily: fonts.bold,
-  },
-  avatars: {
-    flexDirection: 'row',
-  },
-  avatar: {
-    width: 32,
-    height: 32,
-    borderRadius: radius.full,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarOverlap: {
-    marginLeft: -spacing.sm,
   },
   bottom: {
     flexDirection: 'row',

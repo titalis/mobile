@@ -1,0 +1,232 @@
+import { StatusBar } from 'expo-status-bar';
+import { useState } from 'react';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { useCart, useCarts } from '@/api/carts';
+import { useAuth } from '@/auth/auth-provider';
+import { ScanFab } from '@/components/scan-fab';
+import { Shimmer } from '@/components/shimmer';
+import { ThemedText } from '@/components/themed-text';
+import { ApiError } from '@/lib/api';
+import { estimatedTotal } from '@/lib/cart';
+import { radius, sizes, spacing, tabularNums, useColors } from '@/theme';
+
+import { CartHeader } from './cart-header';
+import { CART_ITEM_ROW_MIN_HEIGHT, CartItemRow } from './cart-item-row';
+
+type CartDetailProps = {
+  cartId: string;
+  onBack: () => void;
+  /** Scan into this cart. */
+  onScan: () => void;
+};
+
+function errorMessage(error: unknown) {
+  if (error instanceof ApiError && error.status === 0) return "Can't reach Titalis. Check your connection.";
+  return "Couldn't load this cart.";
+}
+
+/** One cart: who's in it, its estimated total and its products. Source: "Cart detail" board. */
+export function CartDetail({ cartId, onBack, onScan }: CartDetailProps) {
+  const colors = useColors();
+  const insets = useSafeAreaInsets();
+  const { user } = useAuth();
+  const carts = useCarts();
+  const cart = useCart(cartId);
+  const summary = carts.data?.find((c) => c.id === cartId);
+  const detail = cart.data;
+
+  // Only the pull gesture shows the spinner, not background refetches.
+  const [pulling, setPulling] = useState(false);
+  const refresh = async () => {
+    setPulling(true);
+    try {
+      await Promise.all([cart.refetch(), carts.refetch()]);
+    } finally {
+      setPulling(false);
+    }
+  };
+
+  // Deleted, or the user was removed from it.
+  const gone = cart.error instanceof ApiError && cart.error.status === 404;
+  const store = detail ? estimatedTotal(detail) : null;
+  const fabBottom = insets.bottom + spacing.xl;
+
+  let body;
+  if (!detail) {
+    body = gone ? (
+      <Message title="This cart isn't available" text="It was deleted, or you're no longer a member." action="Back to your carts" onAction={onBack} />
+    ) : cart.isError ? (
+      <Message title={errorMessage(cart.error)} action="Try again" onAction={() => cart.refetch()} />
+    ) : (
+      <ItemsSkeleton />
+    );
+  } else if (detail.items.length === 0) {
+    body = <Message title="No items yet" text="Scan a barcode to add products to this cart." />;
+  } else {
+    body = (
+      <View style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <ThemedText variant="titleSmall" color="onSurfaceVariant" accessibilityRole="header">
+            Items
+          </ThemedText>
+          <ThemedText variant="titleSmall" color="onSurfaceVariant" style={tabularNums}>
+            {detail.items.length}
+          </ThemedText>
+        </View>
+        <View style={[styles.list, { backgroundColor: colors.card }]}>
+          {detail.items.map((item, index) => (
+            <CartItemRow key={item.productId} item={item} store={store} myUserId={user?.id} first={index === 0} />
+          ))}
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      <StatusBar style="light" />
+      <CartHeader name={summary?.name} cart={detail} myUserId={user?.id} onBack={onBack} />
+
+      <ScrollView
+        contentContainerStyle={[
+          styles.content,
+          // Room for the Scan button so it never covers the last row.
+          { paddingBottom: fabBottom + sizes.fabExtended + spacing.xl },
+        ]}
+        refreshControl={
+          <RefreshControl refreshing={pulling} onRefresh={refresh} tintColor={colors.primary} colors={[colors.primary]} />
+        }
+      >
+        {detail && cart.isError && !gone ? (
+          <View style={[styles.inlineError, { backgroundColor: colors.errorContainer }]} accessibilityRole="alert">
+            <ThemedText variant="bodyMedium" color="onErrorContainer" style={styles.flex}>
+              Couldn’t refresh. Showing the last saved cart.
+            </ThemedText>
+            <Pressable accessibilityRole="button" onPress={() => cart.refetch()} hitSlop={12}>
+              <ThemedText variant="labelLarge" color="onErrorContainer">
+                Retry
+              </ThemedText>
+            </Pressable>
+          </View>
+        ) : null}
+        {body}
+      </ScrollView>
+
+      {!gone ? <ScanFab bottom={fabBottom} onPress={onScan} /> : null}
+    </View>
+  );
+}
+
+function Message({ title, text, action, onAction }: { title: string; text?: string; action?: string; onAction?: () => void }) {
+  const colors = useColors();
+  return (
+    <View style={[styles.message, { backgroundColor: colors.card }]} accessibilityRole={action ? 'alert' : undefined}>
+      <ThemedText variant="titleMedium" style={styles.centered}>
+        {title}
+      </ThemedText>
+      {text ? (
+        <ThemedText variant="bodyMedium" color="onSurfaceVariant" style={styles.centered}>
+          {text}
+        </ThemedText>
+      ) : null}
+      {action && onAction ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={onAction}
+          style={({ pressed }) => [styles.button, { backgroundColor: colors.primary }, pressed && { opacity: 0.85 }]}
+        >
+          <ThemedText variant="labelLarge" color="onPrimary">
+            {action}
+          </ThemedText>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+const SKELETON_ROWS = [70, 55, 62, 48];
+
+function ItemsSkeleton() {
+  const colors = useColors();
+  return (
+    <View accessible accessibilityRole="progressbar" accessibilityLabel="Loading the cart" style={styles.section}>
+      <Shimmer width={64} height={14} borderRadius={radius.xs} style={styles.skeletonLabel} />
+      <View style={[styles.list, { backgroundColor: colors.card }]}>
+        {SKELETON_ROWS.map((width, index) => (
+          <View key={index} style={styles.skeletonRow}>
+            <Shimmer width={48} height={48} borderRadius={radius.md} delay={index * 90} />
+            <View style={styles.flex}>
+              <Shimmer width={`${width}%`} height={14} borderRadius={radius.xs} delay={index * 90} />
+              <Shimmer width={`${width - 20}%`} height={12} borderRadius={radius.xs} delay={index * 90} style={styles.skeletonGap} />
+            </View>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+  },
+  flex: {
+    flex: 1,
+  },
+  content: {
+    paddingTop: spacing.lg,
+    paddingHorizontal: spacing.lg,
+    gap: 20,
+  },
+  section: {
+    gap: spacing.sm,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginHorizontal: spacing.xs,
+  },
+  list: {
+    borderRadius: radius.card,
+    overflow: 'hidden',
+  },
+  message: {
+    borderRadius: radius.card,
+    padding: spacing.xl,
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  centered: {
+    textAlign: 'center',
+  },
+  button: {
+    marginTop: spacing.sm,
+    minHeight: sizes.button,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  inlineError: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.md,
+    borderRadius: radius.md,
+  },
+  skeletonLabel: {
+    marginHorizontal: spacing.xs,
+  },
+  skeletonRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: CART_ITEM_ROW_MIN_HEIGHT,
+    paddingHorizontal: spacing.lg,
+  },
+  skeletonGap: {
+    marginTop: spacing.sm,
+  },
+});
