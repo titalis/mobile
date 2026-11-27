@@ -11,6 +11,7 @@ import {
 } from 'react';
 
 import { ApiError, apiRequest, type RequestOptions } from '@/lib/api';
+import { clearRecentSearches } from '@/lib/recent-searches';
 
 import { getGoogleIdToken, getGoogleIdTokenSilently, signOutOfGoogle } from './google';
 import { clearSession, loadSession, saveSession } from './session-storage';
@@ -134,7 +135,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     const token = sessionRef.current?.token;
+    const userId = sessionRef.current?.user.id;
     await endSessionLocally();
+    // Searches are personal: don't leave them for the next person on this device.
+    if (userId) clearRecentSearches(userId);
     await signOutOfGoogle();
     if (token) {
       // Best effort: the session is already gone on this device.

@@ -53,3 +53,42 @@ export function PlusIcon({ size = 24, color, strokeWidth = 2 }: IconProps) {
     </Svg>
   );
 }
+
+/** Back arrow. */
+export function ArrowLeftIcon({ size = 24, color, strokeWidth = 2 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M19 12H5M11 6l-6 6 6 6" />
+    </Svg>
+  );
+}
+
+/** Close / clear (×). */
+export function CloseIcon({ size = 24, color, strokeWidth = 2 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round">
+      <Path d="M6 6l12 12M18 6L6 18" />
+    </Svg>
+  );
+}
+
+/** Clock: recent searches. */
+export function ClockIcon({ size = 24, color, strokeWidth = 2 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round">
+      <Circle cx={12} cy={12} r={8.5} />
+      <Path d="M12 7.5V12l3 2" />
+    </Svg>
+  );
+}
+
+/** Picture placeholder for products without a photo. */
+export function ImageIcon({ size = 24, color, strokeWidth = 1.8 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M6 4h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z" />
+      <Circle cx={9} cy={10} r={1.8} />
+      <Path d="M21 16l-5-5-9 9" />
+    </Svg>
+  );
+}

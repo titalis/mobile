@@ -3,7 +3,7 @@ import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/rea
 import { useAuth } from '@/auth/auth-provider';
 import { sortByCreation } from '@/lib/cart';
 
-import type { CartDetail, CartListResponse } from './types';
+import type { CartDetail, CartItemUnit, CartListResponse } from './types';
 
 /** Query keys for carts. Invalidate `cartKeys.all` to refresh everything cart-related. */
 export const cartKeys = {
@@ -68,4 +68,26 @@ export function useCreateCart() {
       return queryClient.invalidateQueries({ queryKey: cartKeys.list() });
     },
   });
+}
+
+/** A cart that already holds a product, and how much of it. */
+export type ProductInCart = { cartId: string; cartName: string; quantity: number; unit: CartItemUnit };
+
+/**
+ * For every product in any of the user's carts, the carts that hold it.
+ * Built from the cart details Home already loads, so it's usually instant.
+ */
+export function useProductsInCarts(): Map<string, ProductInCart[]> {
+  const carts = useCarts();
+  const details = useCartDetails(carts.data?.map((cart) => cart.id) ?? []);
+
+  const byProduct = new Map<string, ProductInCart[]>();
+  for (const cart of carts.data ?? []) {
+    for (const item of details.byId[cart.id]?.items ?? []) {
+      const list = byProduct.get(item.productId) ?? [];
+      list.push({ cartId: cart.id, cartName: cart.name, quantity: item.quantity, unit: item.unit });
+      byProduct.set(item.productId, list);
+    }
+  }
+  return byProduct;
 }

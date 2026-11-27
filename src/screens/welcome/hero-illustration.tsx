@@ -64,9 +64,6 @@ export function HeroIllustration() {
           ))}
         </View>
 
-        <View style={styles.progressTrack}>
-          <View style={styles.progressFill} />
-        </View>
       </View>
 
       <FloatingScanBadge />
@@ -268,18 +265,6 @@ const styles = StyleSheet.create({
   listLabelDone: {
     color: palette.secondary[80],
     textDecorationLine: 'line-through',
-  },
-  progressTrack: {
-    height: 6,
-    borderRadius: radius.full,
-    backgroundColor: lightColors.featureTrack,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    width: '34%',
-    height: '100%',
-    borderRadius: radius.full,
-    backgroundColor: palette.primary[80],
   },
   scanBadge: {
     position: 'absolute',

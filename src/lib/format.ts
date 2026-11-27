@@ -15,3 +15,9 @@ export function formatPrice(amount: number, currency = 'ARS'): string {
 export function formatItemCount(count: number): string {
   return `${count} ${count === 1 ? 'item' : 'items'}`;
 }
+
+/** "2×" for unit items, "1.5 kg" for weighable ones. */
+export function formatQuantity(quantity: number, unit: 'kg' | 'unit'): string {
+  if (unit === 'kg') return `${quantity.toLocaleString('es-AR', { maximumFractionDigits: 3 })} kg`;
+  return `${quantity}×`;
+}

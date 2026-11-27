@@ -8,6 +8,8 @@ export default function AppLayout() {
   return (
     <Stack screenOptions={{ contentStyle: { backgroundColor: colors.background } }}>
       <Stack.Screen name="index" options={{ headerShown: false }} />
+      {/* Search opens in place over Home in the design, so fade instead of sliding. */}
+      <Stack.Screen name="search" options={{ headerShown: false, animation: 'fade' }} />
       <Stack.Screen
         name="new-cart"
         options={{

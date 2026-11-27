@@ -70,6 +70,9 @@ export type ColorScheme = {
   featureTrack: string;
   /** Dark overlay on the camera around the scanner viewfinder. */
   cameraOverlay: string;
+  /** Loading placeholder blocks, and the light that sweeps across them. */
+  skeleton: string;
+  skeletonHighlight: string;
 };
 
 export const lightColors: ColorScheme = {
@@ -123,6 +126,8 @@ export const lightColors: ColorScheme = {
   featureAccent: '#FFB781', // T80
   featureTrack: 'rgba(245, 255, 243, 0.16)',
   cameraOverlay: 'rgba(8, 10, 6, 0.55)',
+  skeleton: '#E9EFE5',
+  skeletonHighlight: '#F7FAF5', // pale sage, close to the background
 };
 
 export const darkColors: ColorScheme = {
@@ -177,6 +182,9 @@ export const darkColors: ColorScheme = {
   featureAccent: '#FFB781',
   featureTrack: 'rgba(245, 255, 243, 0.16)',
   cameraOverlay: 'rgba(8, 10, 6, 0.55)',
+  // Not on the canvas (Light only): surface container tones on the dark card.
+  skeleton: '#292A26',
+  skeletonHighlight: '#343531',
 };
 
 export const colorSchemes = { light: lightColors, dark: darkColors } as const;

@@ -26,5 +26,11 @@ export default function HomeRoute() {
     ]);
   };
 
-  return <Home onNewCart={() => router.push('/new-cart')} onProfile={openProfile} />;
+  return (
+    <Home
+      onNewCart={() => router.push('/new-cart')}
+      onSearch={() => router.push('/search')}
+      onProfile={openProfile}
+    />
+  );
 }
