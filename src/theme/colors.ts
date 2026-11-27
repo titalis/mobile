@@ -195,6 +195,11 @@ export const cartColors = {
 
 export type CartColor = keyof typeof cartColors;
 
+/** The order carts take the pastels in: Peach, Butter, Sky, Mint, then again. */
+export const cartColorOrder: CartColor[] = ['peach', 'butter', 'sky', 'mint'];
+
+export type CartColorSet = (typeof cartColors)[CartColor];
+
 /**
  * Pantry-state semantics → color roles.
  * stock.ok / inCart → primary. stock.low / scan → tertiary. stock.out → error (use sparingly).

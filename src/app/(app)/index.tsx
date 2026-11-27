@@ -1,61 +1,30 @@
-import { Stack } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { Alert } from 'react-native';
 
 import { useAuth } from '@/auth/auth-provider';
-import { ThemedText } from '@/components/themed-text';
-import { radius, sizes, spacing, useColors } from '@/theme';
+import { Home } from '@/screens/home';
 
-/**
- * Temporary signed-in screen so the login flow can be tested end to end.
- * Replaced by the real Home screen later.
- */
-export default function HomePlaceholder() {
-  const { user, signOut } = useAuth();
-  const colors = useColors();
+export default function HomeRoute() {
+  const { user, token, signOut } = useAuth();
 
-  return (
-    <View style={styles.container}>
-      <Stack.Screen options={{ title: 'Home', headerShown: false }} />
-      <ThemedText variant="headlineSmall">Signed in</ThemedText>
-      <ThemedText variant="bodyLarge" color="onSurfaceVariant" style={styles.center}>
-        {user?.name ?? 'No name'}
-        {'\n'}
-        {user?.email ?? 'No email'}
-      </ThemedText>
-      <Pressable
-        accessibilityRole="button"
-        onPress={signOut}
-        style={({ pressed }) => [
-          styles.button,
-          { borderColor: colors.outline },
-          pressed && { opacity: 0.7 },
-        ]}
-      >
-        <ThemedText variant="labelLarge" color="primary">
-          Sign out
-        </ThemedText>
-      </Pressable>
-    </View>
-  );
+  // Development builds only: prints the session token to the Metro terminal
+  // (where `npx expo start` runs) for testing the API from Postman or curl.
+  // `__DEV__` is false in release builds, so this never ships.
+  const logSessionToken = () => {
+    console.log(
+      `\n[dev] Session token for ${user?.email ?? 'current user'}:\n${token}\n` +
+        'Use it as the header  Authorization: Bearer <token>\n',
+    );
+  };
+
+  // Temporary profile menu until there's a profile screen.
+  const openProfile = () => {
+    Alert.alert(user?.name ?? 'Your account', user?.email ?? undefined, [
+      ...(__DEV__ ? [{ text: 'Log session token (dev)', onPress: logSessionToken }] : []),
+      { text: 'Sign out', style: 'destructive' as const, onPress: () => signOut() },
+      { text: 'Cancel', style: 'cancel' as const },
+    ]);
+  };
+
+  return <Home onNewCart={() => router.push('/new-cart')} onProfile={openProfile} />;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.lg,
-    padding: spacing.lg,
-  },
-  center: {
-    textAlign: 'center',
-  },
-  button: {
-    minHeight: sizes.button,
-    paddingHorizontal: spacing.xl,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, Text, View } from 'react-native';
 
 import { CheckIcon, ScanIcon } from '@/components/icons';
@@ -123,7 +123,8 @@ function Avatar({
 
 /** Scan badge that gently bobs up and down. Stays still when Reduce Motion is on. */
 function FloatingScanBadge() {
-  const progress = useRef(new Animated.Value(0)).current;
+  // Created once and kept for the component's lifetime.
+  const [progress] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     const loop = Animated.loop(

@@ -34,3 +34,22 @@ export function CheckIcon({ size = 24, color, strokeWidth = 2.5 }: IconProps) {
     </Svg>
   );
 }
+
+/** Magnifying glass. */
+export function SearchIcon({ size = 24, color, strokeWidth = 2 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round">
+      <Circle cx={11} cy={11} r={7} />
+      <Path d="M20 20l-4-4" />
+    </Svg>
+  );
+}
+
+/** Plus sign. */
+export function PlusIcon({ size = 24, color, strokeWidth = 2 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round">
+      <Path d="M12 5v14M5 12h14" />
+    </Svg>
+  );
+}
