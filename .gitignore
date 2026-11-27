@@ -39,3 +39,9 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# IDE
+.idea/
+
+# Claude Code personal settings (shared settings.json is committed)
+.claude/settings.local.json

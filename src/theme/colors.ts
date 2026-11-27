@@ -1,0 +1,161 @@
+import { useColorScheme } from 'react-native';
+
+/**
+ * Color roles (Material 3 style) for Light and Dark.
+ * Source: "Grocery App Design System" canvas → "Color · Roles (light & dark)".
+ *
+ * Components only reference roles (e.g. `colors.primaryContainer`), never raw hex values.
+ * Dark mode is a different mapping over the same tonal palettes (see `palette.ts`).
+ * Every "on" pair passes 4.5:1 contrast.
+ *
+ * Roles marked "derived" aren't drawn on the canvas; they follow the standard
+ * M3 tone mapping over the canvas palettes.
+ */
+export type ColorScheme = {
+  primary: string;
+  onPrimary: string;
+  primaryContainer: string;
+  onPrimaryContainer: string;
+
+  secondary: string;
+  onSecondary: string;
+  secondaryContainer: string;
+  onSecondaryContainer: string;
+
+  tertiary: string;
+  onTertiary: string;
+  tertiaryContainer: string;
+  onTertiaryContainer: string;
+
+  error: string;
+  onError: string;
+  errorContainer: string;
+  onErrorContainer: string;
+
+  background: string;
+  onBackground: string;
+  surface: string;
+  onSurface: string;
+  surfaceVariant: string;
+  onSurfaceVariant: string;
+  surfaceContainerLowest: string;
+  surfaceContainerLow: string;
+  surfaceContainer: string;
+  surfaceContainerHigh: string;
+  surfaceContainerHighest: string;
+
+  outline: string;
+  outlineVariant: string;
+
+  inverseSurface: string;
+  inverseOnSurface: string;
+  inversePrimary: string;
+
+  shadow: string;
+  scrim: string;
+};
+
+export const lightColors: ColorScheme = {
+  primary: '#1C6D23',
+  onPrimary: '#FFFFFF',
+  primaryContainer: '#BAF1B3',
+  onPrimaryContainer: '#072100',
+
+  secondary: '#50634D',
+  onSecondary: '#FFFFFF',
+  secondaryContainer: '#D7E7D4',
+  onSecondaryContainer: '#0F1F0B',
+
+  tertiary: '#934B00',
+  onTertiary: '#FFFFFF',
+  tertiaryContainer: '#FFDCC4',
+  onTertiaryContainer: '#2B1700',
+
+  error: '#B72220',
+  onError: '#FFFFFF',
+  errorContainer: '#FFDAD3',
+  onErrorContainer: '#3A0B00',
+
+  background: '#F9F9F8', // = surface
+  onBackground: '#1B1C18',
+  surface: '#F9F9F8', // N98
+  onSurface: '#1B1C18',
+  surfaceVariant: '#DFE4DA', // derived: NV90
+  onSurfaceVariant: '#42493D',
+  surfaceContainerLowest: '#FFFFFF',
+  surfaceContainerLow: '#F3F4F1',
+  surfaceContainer: '#EDEEEB',
+  surfaceContainerHigh: '#E8E8E5',
+  surfaceContainerHighest: '#E2E3DF',
+
+  outline: '#72796C',
+  outlineVariant: '#C1C9BB',
+
+  inverseSurface: '#30312C',
+  inverseOnSurface: '#F0F1EE',
+  inversePrimary: '#8CD986',
+
+  shadow: '#000000',
+  scrim: '#000000',
+};
+
+export const darkColors: ColorScheme = {
+  primary: '#8CD986',
+  onPrimary: '#003907',
+  primaryContainer: '#005310',
+  onPrimaryContainer: '#BAF1B3',
+
+  secondary: '#B6CDB3',
+  onSecondary: '#233521',
+  secondaryContainer: '#394C36',
+  onSecondaryContainer: '#D7E7D4',
+
+  tertiary: '#FFB781',
+  onTertiary: '#4D2600',
+  tertiaryContainer: '#703800',
+  onTertiaryContainer: '#FFDCC4',
+
+  error: '#FFB4A6',
+  onError: '#690003',
+  errorContainer: '#93000F',
+  onErrorContainer: '#FFDAD3',
+
+  background: '#13140F', // = surface
+  onBackground: '#E2E3DF',
+  surface: '#13140F', // N6
+  onSurface: '#E2E3DF',
+  surfaceVariant: '#42493D', // derived: NV30
+  onSurfaceVariant: '#C1C9BB',
+  surfaceContainerLowest: '#0D0F08',
+  surfaceContainerLow: '#1B1C18',
+  surfaceContainer: '#1F201C',
+  surfaceContainerHigh: '#292A26',
+  surfaceContainerHighest: '#343531',
+
+  outline: '#8C9386',
+  outlineVariant: '#42493D',
+
+  inverseSurface: '#E2E3DF',
+  inverseOnSurface: '#30312C',
+  inversePrimary: '#1C6D23', // derived: P40
+
+  shadow: '#000000',
+  scrim: '#000000',
+};
+
+export const colorSchemes = { light: lightColors, dark: darkColors } as const;
+
+/**
+ * Pantry-state semantics → color roles.
+ * stock.ok / inCart → primary. stock.low / scan → tertiary. stock.out → error (use sparingly).
+ */
+export const stockRoles = {
+  ok: { container: 'primaryContainer', onContainer: 'onPrimaryContainer' },
+  low: { container: 'tertiaryContainer', onContainer: 'onTertiaryContainer' },
+  out: { container: 'errorContainer', onContainer: 'onErrorContainer' },
+} as const satisfies Record<string, { container: keyof ColorScheme; onContainer: keyof ColorScheme }>;
+
+/** The current scheme's color roles. Follows the device's light/dark setting. */
+export function useColors(): ColorScheme {
+  return useColorScheme() === 'dark' ? darkColors : lightColors;
+}
