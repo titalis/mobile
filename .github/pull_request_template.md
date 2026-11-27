@@ -132,37 +132,35 @@ Never guess results.
 ## How to test manually
 
 <!--
-Another agent must be able to run these without asking anything.
-Format: AGENTS.md → "How to test manually". Selectors, not coordinates.
+Natural language only: no commands, selectors or coordinates. A human must be
+able to follow it, and an agent must be able to translate it for Android or
+iOS. Name each element by type plus its exact text or accessibility label in
+quotes. Format: AGENTS.md → "How to test manually".
 -->
 
 ### Preconditions
 
-- [ ] Backend running: `curl -s -o /dev/null -w "%{http_code}" $EXPO_PUBLIC_API_URL/health` prints `200`
-- [ ] Device connected: `adb devices` lists it (e.g. `emulator-5554`)
-- [ ] Dev build installed (rebuild with `npx expo run:android` if this PR has native changes) and `npx expo start` running
-- [ ] Signed in
-- [ ] Data:
+- [ ] The backend is running and reachable from the device
+- [ ] Platform and device:
+- [ ] New dev build needed: No
+- [ ] Signed in, on Home
+- [ ] Test data:
 
 ### Steps
 
 1. **<step name>**
-   - **Do:**
-   - **Run:**
-     ```bash
-     android input tap "desc=…" --wait=5000
-     ```
-   - **Expect:** `android layout --flat | grep -i "…"` prints a match
+   - **Do:** Tap the button labelled "…".
+   - **Expect:** Within a few seconds, the screen shows "…".
 
-### Manual only
+### Needs a real device
 
-<!-- Steps an agent can't automate, why, and the automated alternative if any. "None". -->
+<!-- Steps that need the physical world (camera, sound, vibration), why, and the alternative if any. "None". -->
 
 None
 
 ### Cleanup
 
-<!-- Undo data the test created. "None" if nothing to undo. -->
+<!-- Undo data the test created, in app terms. "None" if nothing to undo. -->
 
 None
 

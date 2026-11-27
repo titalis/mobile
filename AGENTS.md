@@ -35,7 +35,9 @@ npx expo run:ios
 ```
 
 There are no automated tests yet. The PR's manual test steps are how changes
-are verified (see "How to test manually" below).
+are verified (see "How to test manually" below). Agents can run them on an
+Android emulator or phone with the Android CLI (`android input`, `android
+layout`, `android screen`) by translating each step.
 
 **Typed routes:** after adding a route, `router.push('/new-route')` fails to
 typecheck until the route types regenerate. `npx expo start` regenerates them,
@@ -137,37 +139,45 @@ can skip this with "N/A: <reason>".
 
 ### How to test manually
 
-Another agent must be able to follow these steps without asking anything.
-Write them for the **Android CLI** (`android`, on the PATH) against an
-emulator or a USB-connected phone running the dev build.
+Write the steps in **natural language**, so a human reviewer can follow them
+and an agent can later translate them into commands for any platform
+(Android CLI, iOS tooling, an end-to-end framework). No shell commands,
+selectors or coordinates in this section.
 
-1. **Preconditions**, each one checkable: backend running
-   (`curl $EXPO_PUBLIC_API_URL/health` returns 200), which device
-   (`adb devices`), dev build installed, the signed-in state, and the data the
-   steps need (e.g. "at least 2 carts; the first is empty").
+1. **Preconditions**, each one something a person can check: the backend is
+   running and reachable from the device, which platform and device, whether
+   a new dev build is needed, the signed-in state, and the data the steps
+   need, described by its role ("cart A: the Up next cart", "a product that
+   is in neither cart") with a way to find it ("search for 'leche' and pick
+   the first result").
 2. **Numbered steps**, each with:
-   - **Do:** the action in plain words.
-   - **Run:** the exact commands. Target elements by selector, not
-     coordinates:
-     - `android input tap "desc=Scan a barcode"`
-     - `android input text "7790290000752" "clz=EditText" --submit`
-     - `android input key back`
-     - `android input scroll …`
-   - **Expect:** what must be on screen, checkable from the layout, such as
-     `android layout --flat | grep -i "Added to"` printing a match, or a
-     backend call like `curl … /carts/<id>` showing the new item.
-3. Selectors match the accessibility labels and visible text in our
-   components (`desc=` for `accessibilityLabel`, `text=` for visible text).
-   Use `--wait=5000` after navigation or network calls. When nothing in the
-   layout identifies an element, use `android screen capture --annotate` and
-   `android screen resolve`.
-4. Mark steps that can't be automated as **Manual only** with the reason,
-   for example pointing the camera at a real barcode or picking a Google
-   account. Give an automatable alternative when there is one ("Type the
+   - **Do:** one action, naming the element the way it appears on screen,
+     with the element type and its exact text or accessibility label in
+     quotes: *Tap the button labelled "Scan a barcode".* *Type the barcode of
+     product 1 into the field labelled "Barcode number" and submit.* *Tap the
+     "Undo" button.* Name icon-only elements by their accessibility label and
+     say they're icons: *Tap the close icon ("Close scanner").*
+   - **Expect:** what must be visible afterwards, quoting the exact text:
+     *The card says "Added to {cart A}" and the counter shows "1 item added
+     this session".* Include the effect on data when it matters, in app terms:
+     *Cart A now holds product 1 with quantity 3 (check on Home or in the
+     cart).*
+3. **Exact wording matters.** Quoted text must match the app character for
+   character (including curly quotes and "…"), because it becomes the
+   selector when the step is translated. Use `{placeholders}` for values that
+   depend on the test data.
+4. **Platform differences** go inline: *Go back (Android: system back
+   button; iOS: swipe from the left edge).*
+5. **Waiting** is part of Expect: *Within a few seconds, …* for anything that
+   loads.
+6. Cover the error and empty states the change adds, not just the happy path.
+   Describe how to cause them (*Turn on airplane mode*).
+7. List steps that need the physical world (a real camera pointed at a
+   barcode, hearing a sound, feeling a vibration) under **Needs a real
+   device**, with the reason and an alternative when there is one ("Type the
    code" instead of the camera).
-5. Cover the error and empty states the change adds, not just the happy path.
-6. End with a cleanup step when the test changed data (e.g. remove the
-   item it added).
+8. End with **Cleanup** in app terms when the test changed data (*Remove
+   product 1 from cart A*).
 
 ## Docs
 
