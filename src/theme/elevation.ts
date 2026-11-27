@@ -13,6 +13,8 @@ export const shadows = {
   level1: '0 1px 2px rgba(0, 0, 0, 0.25), 0 1px 3px 1px rgba(0, 0, 0, 0.12)',
   level2: '0 1px 2px rgba(0, 0, 0, 0.25), 0 2px 6px 2px rgba(0, 0, 0, 0.12)',
   level3: '0 4px 8px 3px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.25)',
+  /** Soft shadow for white cards (canvas → "App patterns"). Use with `colors.card`. */
+  card: '0 1px 2px rgba(24, 29, 19, 0.08), 0 2px 8px rgba(24, 29, 19, 0.06)',
 } as const;
 
 export const elevation = {

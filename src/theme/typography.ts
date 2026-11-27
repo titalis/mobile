@@ -51,6 +51,12 @@ export const typography = {
   labelLarge: { fontFamily: fonts.semiBold, fontSize: 14, lineHeight: 20, letterSpacing: 0.1 },
   labelMedium: { fontFamily: fonts.semiBold, fontSize: 12, lineHeight: 16, letterSpacing: 0.5 },
   labelSmall: { fontFamily: fonts.semiBold, fontSize: 11, lineHeight: 16, letterSpacing: 0.5 },
+
+  // Brand styles: scale sizes with bold weight and tighter tracking (Welcome screen).
+  /** App name next to the logo. titleLarge size, 700, -0.01em */
+  brandWordmark: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 28, letterSpacing: -0.22 },
+  /** Hero headline. displaySmall size, 700, -0.02em */
+  brandHero: { fontFamily: fonts.bold, fontSize: 36, lineHeight: 44, letterSpacing: -0.72 },
 } as const satisfies Record<string, TextStyle>;
 
 export type TypographyVariant = keyof typeof typography;
@@ -66,6 +72,7 @@ export const maxFontSizeMultiplier: Partial<Record<TypographyVariant, number>> =
   headlineLarge: 1.6,
   headlineMedium: 1.6,
   headlineSmall: 1.6,
+  brandHero: 1.6,
 };
 
 /** Use for quantities and prices so "2×" and "12×" line up in lists. */

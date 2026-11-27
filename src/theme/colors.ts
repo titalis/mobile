@@ -52,7 +52,24 @@ export type ColorScheme = {
   inversePrimary: string;
 
   shadow: string;
+  /** Behind bottom sheets and dialogs. */
   scrim: string;
+
+  // App patterns (canvas → "App patterns")
+  /** White card: search bar, product cards, result rows, sheets. Pair with `shadows.card`. */
+  card: string;
+  /** Dark green "Up next" feature card. */
+  feature: string;
+  onFeature: string;
+  /** Labels on the feature card ("UP NEXT"), progress fill. */
+  featureLabel: string;
+  featureLabelMuted: string;
+  /** The one warm accent allowed on the feature card. */
+  featureAccent: string;
+  /** Progress track on the feature card. */
+  featureTrack: string;
+  /** Dark overlay on the camera around the scanner viewfinder. */
+  cameraOverlay: string;
 };
 
 export const lightColors: ColorScheme = {
@@ -76,7 +93,7 @@ export const lightColors: ColorScheme = {
   errorContainer: '#FFDAD3',
   onErrorContainer: '#3A0B00',
 
-  background: '#F9F9F8', // = surface
+  background: '#F4F8F0', // pastel sage app background; replaces neutral surface on every screen
   onBackground: '#1B1C18',
   surface: '#F9F9F8', // N98
   onSurface: '#1B1C18',
@@ -96,7 +113,16 @@ export const lightColors: ColorScheme = {
   inversePrimary: '#8CD986',
 
   shadow: '#000000',
-  scrim: '#000000',
+  scrim: 'rgba(24, 29, 19, 0.40)',
+
+  card: '#FFFFFF',
+  feature: '#003907', // P20
+  onFeature: '#F5FFF3', // P99
+  featureLabel: '#8CD986', // P80
+  featureLabelMuted: '#B6CDB3', // S80
+  featureAccent: '#FFB781', // T80
+  featureTrack: 'rgba(245, 255, 243, 0.16)',
+  cameraOverlay: 'rgba(8, 10, 6, 0.55)',
 };
 
 export const darkColors: ColorScheme = {
@@ -140,10 +166,34 @@ export const darkColors: ColorScheme = {
   inversePrimary: '#1C6D23', // derived: P40
 
   shadow: '#000000',
-  scrim: '#000000',
+  scrim: 'rgba(0, 0, 0, 0.60)', // not on the canvas: darker so sheets separate from a dark screen
+
+  // Not on the canvas (Light only). Dark choices are ours:
+  card: '#1F201C', // surfaceContainer: shadows don't show on dark, so cards step up in tone
+  feature: '#003907', // the feature card stays the same brand green in both modes
+  onFeature: '#F5FFF3',
+  featureLabel: '#8CD986',
+  featureLabelMuted: '#B6CDB3',
+  featureAccent: '#FFB781',
+  featureTrack: 'rgba(245, 255, 243, 0.16)',
+  cameraOverlay: 'rgba(8, 10, 6, 0.55)',
 };
 
 export const colorSchemes = { light: lightColors, dark: darkColors } as const;
+
+/**
+ * Cart colors: each cart gets one pastel and keeps it everywhere it appears.
+ * Source: canvas → "App patterns" → "Surfaces & cart colors".
+ * Every pastel carries its own text colors, so it reads the same in Light and Dark.
+ */
+export const cartColors = {
+  peach: { background: '#FFEDE2', tile: '#FFD6BA', ink: '#5B2D00', inkMuted: '#6B4A33' },
+  butter: { background: '#FFF4D1', tile: '#FFE39A', ink: '#4A3500', inkMuted: '#5E5130' },
+  sky: { background: '#E6EFFB', tile: '#C8DBF6', ink: '#0F2D52', inkMuted: '#3A4A60' },
+  mint: { background: '#E3F5E0', tile: '#BAF1B3', ink: '#0F3A14', inkMuted: '#394C36' },
+} as const;
+
+export type CartColor = keyof typeof cartColors;
 
 /**
  * Pantry-state semantics → color roles.
