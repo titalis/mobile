@@ -1,0 +1,67 @@
+# Navigation
+
+Every route in the app and how screens connect. Routes are files in
+[`src/app/`](../src/app) (Expo Router). **Update this file in the same PR
+whenever a route or navigation edge changes**, and copy the graph into the PR
+description with the changes highlighted (see "Highlighting changes in a PR").
+
+## Graph
+
+```mermaid
+flowchart TD
+  root["<b>Root stack</b><br/>src/app/_layout.tsx<br/>splash until fonts + session load"]
+
+  root -- "signed out" --> signIn["<b>/sign-in</b><br/>Welcome<br/><i>fade</i>"]
+  root -- "signed in" --> appStack["<b>(app) stack</b><br/>src/app/(app)/_layout.tsx"]
+
+  appStack --> home["<b>/</b><br/>Home · carts summary"]
+
+  home -- "search bar" --> search["<b>/search</b><br/>Product search<br/><i>fade</i>"]
+  home -- "New cart tile" --> newCart["<b>/new-cart</b><br/>New cart<br/><i>form sheet</i>"]
+  home -- "Scan button" --> scanner["<b>/scanner</b><br/>Barcode scanner<br/><i>full-screen modal</i>"]
+  scanner -. "Search instead (replace)" .-> search
+
+  classDef layout fill:#EDEEEB,stroke:#72796C,color:#1B1C18
+  classDef screen fill:#FFFFFF,stroke:#1C6D23,color:#1B1C18
+  class root,appStack layout
+  class signIn,home,search,newCart,scanner screen
+```
+
+Solid arrows are `router.push` (back returns to the previous screen); dotted
+arrows are `router.replace` (the current screen is swapped out). Signing in
+or out swaps the whole tree: `Stack.Protected` guards in the root layout show
+either `sign-in` or `(app)`, never both.
+
+## Routes
+
+| Route | File | Presentation | Params | Opened from |
+|---|---|---|---|---|
+| `/sign-in` | `src/app/sign-in.tsx` | Stack, fade | None | App launch when signed out |
+| `/` | `src/app/(app)/index.tsx` | Stack, no header | None | App launch when signed in |
+| `/search` | `src/app/(app)/search.tsx` | Stack, fade, no header | None | Home search bar; scanner "Search instead" |
+| `/new-cart` | `src/app/(app)/new-cart.tsx` | Form sheet, fits content, grabber | None | Home "New cart" tile |
+| `/scanner` | `src/app/(app)/scanner.tsx` | Full-screen modal, slides up | `cartId?`: cart to scan into (default: the "Up next" cart) | Home "Scan" button |
+
+## Highlighting changes in a PR
+
+Copy the graph above (as updated by your PR) and add these lines at the end,
+assigning the nodes your PR touches:
+
+```text
+  classDef added fill:#BAF1B3,stroke:#1C6D23,stroke-width:3px,color:#072100
+  classDef changed fill:#FFDCC4,stroke:#934B00,stroke-width:3px,color:#2B1700
+  classDef removed fill:#FFDAD3,stroke:#B72220,stroke-width:3px,stroke-dasharray:6 4,color:#3A0B00
+  class cartDetail added
+  class home changed
+```
+
+Color new edges too. Edges are numbered from 0 in the order they're written
+in the diagram, so count to yours and add a `linkStyle` line. The graph above
+has edges 0–6, so the first edge a PR appends is 7:
+
+```text
+  linkStyle 7 stroke:#1C6D23,stroke-width:3px
+```
+
+Put a legend line under the diagram in the PR, e.g. "🟩 added · 🟧 changed ·
+🟥 removed".

@@ -116,17 +116,20 @@ keytool -list -v -keystore android/app/debug.keystore -alias androiddebugkey -st
 ```
 src/
 ├── app/                  # Routes only (Expo Router). Every file is a screen
-│   ├── _layout.tsx       #   Root: fonts, splash, auth provider, route guards
+│   ├── _layout.tsx       #   Root: fonts, splash, providers, route guards
 │   ├── sign-in.tsx       #   Welcome / sign-in
-│   └── (app)/            #   Signed-in screens
-├── screens/              # Screen bodies that routes render
-│   └── welcome/          #   Welcome screen and its private components
-├── components/           # Shared UI: ThemedText, icons
+│   └── (app)/            #   Signed-in screens: Home, search, new cart, scanner
+├── screens/              # Screen bodies that routes render, one folder each
+│   └── welcome/ home/ search/ scanner/
+├── api/                  # TanStack Query hooks, query keys and backend DTOs
+├── components/           # Shared UI: ThemedText, icons, shimmer, animations
 ├── auth/                 # Session provider, Google Sign-In, secure storage
-├── lib/api.ts            # Backend client (base URL, Bearer token, errors)
+├── lib/                  # Backend client, query client, formatting, helpers
 ├── theme/                # Design tokens
 ├── config.ts             # Values read from .env
 └── constants.ts          # App name and other constants
+docs/
+└── navigation.md         # Route map: every screen and how they connect
 ```
 
 Generated native folders (`android/`, `ios/`) are not committed. Expo creates them from `app.json` and `app.config.ts`.
@@ -156,3 +159,10 @@ For text, use `<ThemedText variant="titleMedium" color="onSurfaceVariant">`. It 
 | `npx tsc --noEmit` | Type check |
 | `npx expo-doctor` | Check dependencies and config |
 | `npx expo install <pkg>` | Add a package at the SDK-compatible version. Use this instead of `npm install <pkg>` |
+
+## Contributing
+
+Work happens on branches and lands through pull requests; nothing is pushed to `main` directly.
+
+- [AGENTS.md](AGENTS.md): workflow, conventions and PR rules for humans and AI agents.
+- [.github/pull_request_template.md](.github/pull_request_template.md): every PR lists its routes, highlights navigation changes on the graph from [docs/navigation.md](docs/navigation.md), explains the change with diagrams, and includes test steps that an agent can run with the Android CLI.
