@@ -1,6 +1,6 @@
-import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { useAuth } from '@/auth/auth-provider';
+import { useAuth, type AuthedRequest } from '@/auth/auth-provider';
 import { sortByCreation } from '@/lib/cart';
 
 import type { CartDetail, CartItemUnit, CartListResponse } from './types';
@@ -11,6 +11,14 @@ export const cartKeys = {
   list: () => [...cartKeys.all, 'list'] as const,
   detail: (cartId: string) => [...cartKeys.all, 'detail', cartId] as const,
 };
+
+/** One cart's detail query. Shared by the hooks below and by `queryClient.fetchQuery`. */
+export function cartDetailQuery(request: AuthedRequest, cartId: string) {
+  return queryOptions({
+    queryKey: cartKeys.detail(cartId),
+    queryFn: () => request<CartDetail>(`/carts/${cartId}`),
+  });
+}
 
 /**
  * The carts the user belongs to (`GET /carts`), oldest first so new carts go
@@ -28,10 +36,7 @@ export function useCarts() {
 /** One cart with items, members and per-store totals (`GET /carts/:id`). */
 export function useCart(cartId: string) {
   const { authedRequest } = useAuth();
-  return useQuery({
-    queryKey: cartKeys.detail(cartId),
-    queryFn: () => authedRequest<CartDetail>(`/carts/${cartId}`),
-  });
+  return useQuery(cartDetailQuery(authedRequest, cartId));
 }
 
 /**
@@ -42,10 +47,7 @@ export function useCart(cartId: string) {
 export function useCartDetails(cartIds: string[]) {
   const { authedRequest } = useAuth();
   return useQueries({
-    queries: cartIds.map((cartId) => ({
-      queryKey: cartKeys.detail(cartId),
-      queryFn: () => authedRequest<CartDetail>(`/carts/${cartId}`),
-    })),
+    queries: cartIds.map((cartId) => cartDetailQuery(authedRequest, cartId)),
     combine: (results) => {
       const byId: Record<string, CartDetail> = {};
       for (const result of results) {
@@ -68,6 +70,46 @@ export function useCreateCart() {
       return queryClient.invalidateQueries({ queryKey: cartKeys.list() });
     },
   });
+}
+
+/**
+ * Changes to a cart's items. Every call answers with the whole cart, which
+ * replaces the cached detail; the list is refreshed for its item counts.
+ */
+export function useCartItemActions() {
+  const { authedRequest } = useAuth();
+  const queryClient = useQueryClient();
+
+  const onSuccess = (cart: CartDetail) => {
+    queryClient.setQueryData(cartKeys.detail(cart.id), cart);
+    return queryClient.invalidateQueries({ queryKey: cartKeys.list(), exact: true });
+  };
+
+  /** Adds a product, or adds to its quantity if it's already there (`POST /carts/:id/items`). */
+  const add = useMutation({
+    mutationFn: ({ cartId, productId, quantity }: { cartId: string; productId: string; quantity?: number }) =>
+      authedRequest<CartDetail>(`/carts/${cartId}/items`, { method: 'POST', body: { productId, quantity } }),
+    onSuccess,
+  });
+
+  /** Sets an item's exact quantity; 0 removes it (`PATCH /carts/:id/items/:productId`). */
+  const setQuantity = useMutation({
+    mutationFn: ({ cartId, productId, quantity }: { cartId: string; productId: string; quantity: number }) =>
+      authedRequest<CartDetail>(`/carts/${cartId}/items/${encodeURIComponent(productId)}`, {
+        method: 'PATCH',
+        body: { quantity },
+      }),
+    onSuccess,
+  });
+
+  /** Removes an item (`DELETE /carts/:id/items/:productId`). */
+  const remove = useMutation({
+    mutationFn: ({ cartId, productId }: { cartId: string; productId: string }) =>
+      authedRequest<CartDetail>(`/carts/${cartId}/items/${encodeURIComponent(productId)}`, { method: 'DELETE' }),
+    onSuccess,
+  });
+
+  return { add, setQuantity, remove };
 }
 
 /** A cart that already holds a product, and how much of it. */

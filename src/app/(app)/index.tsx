@@ -30,6 +30,7 @@ export default function HomeRoute() {
     <Home
       onNewCart={() => router.push('/new-cart')}
       onSearch={() => router.push('/search')}
+      onScan={() => router.push('/scanner')}
       onProfile={openProfile}
     />
   );

@@ -1,4 +1,4 @@
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 type IconProps = {
   size?: number;
@@ -89,6 +89,43 @@ export function ImageIcon({ size = 24, color, strokeWidth = 1.8 }: IconProps) {
       <Path d="M6 4h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z" />
       <Circle cx={9} cy={10} r={1.8} />
       <Path d="M21 16l-5-5-9 9" />
+    </Svg>
+  );
+}
+
+/** Minus sign. */
+export function MinusIcon({ size = 24, color, strokeWidth = 2 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round">
+      <Path d="M5 12h14" />
+    </Svg>
+  );
+}
+
+/** Chevron pointing down: opens a picker. */
+export function ChevronDownIcon({ size = 24, color, strokeWidth = 2.2 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M6 9l6 6 6-6" />
+    </Svg>
+  );
+}
+
+/** Lightning bolt: flashlight. Filled when on. */
+export function FlashIcon({ size = 24, color, strokeWidth = 2, filled = false }: IconProps & { filled?: boolean }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill={filled ? color : 'none'} stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M13 2L4 14h7l-1 8 9-12h-7z" />
+    </Svg>
+  );
+}
+
+/** Keyboard: type a code by hand. */
+export function KeyboardIcon({ size = 24, color, strokeWidth = 2 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      <Rect x={3} y={6} width={18} height={12} rx={2} />
+      <Path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10" />
     </Svg>
   );
 }

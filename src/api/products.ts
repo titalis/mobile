@@ -1,6 +1,8 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback } from 'react';
 
 import { useAuth, type AuthedRequest } from '@/auth/auth-provider';
+import { ApiError } from '@/lib/api';
 
 import type { ProductLookup, ProductSearchResponse } from './types';
 
@@ -48,4 +50,32 @@ export function useProductSearch(query: string) {
     // Catalog prices change once a day; no need to refetch searches often.
     staleTime: 5 * 60_000,
   });
+}
+
+/**
+ * Looks up a barcode on demand (the scanner calls it once per scan). Resolves
+ * `null` when the catalog doesn't know it (404). Answers are cached, so scanning
+ * the same product again is instant.
+ */
+export function useBarcodeLookup() {
+  const { authedRequest } = useAuth();
+  const queryClient = useQueryClient();
+  return useCallback(
+    (barcode: string) =>
+      queryClient.fetchQuery({
+        queryKey: productKeys.barcode(barcode),
+        queryFn: async () => {
+          try {
+            return await lookupProductByBarcode(authedRequest, barcode);
+          } catch (error) {
+            // Unknown (404) or not a barcode the backend accepts (400).
+            if (error instanceof ApiError && (error.status === 404 || error.status === 400)) return null;
+            throw error;
+          }
+        },
+        staleTime: 5 * 60_000,
+        retry: false,
+      }),
+    [authedRequest, queryClient],
+  );
 }
