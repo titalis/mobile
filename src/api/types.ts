@@ -17,12 +17,14 @@ export type CartSummary = {
   role: CartRole;
   itemCount: number;
   memberCount: number;
+  /** The current user's favorite. Personal: each member has at most one. */
+  isFavorite: boolean;
   createdAt: string;
   /** Changes on any edit to the cart, its items or its members. */
   updatedAt: string;
 };
 
-/** `GET /carts`: most recently changed first. */
+/** `GET /carts`, in Home order: the favorite first, then the rest oldest first. */
 export type CartListResponse = {
   carts: CartSummary[];
 };
@@ -85,6 +87,8 @@ export type CartDetail = {
   id: string;
   name: string;
   role: CartRole;
+  /** The current user's favorite. Personal: each member has at most one. */
+  isFavorite: boolean;
   createdAt: string;
   updatedAt: string;
   /** Owner first, then by join order. */

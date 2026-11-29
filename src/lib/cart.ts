@@ -18,14 +18,34 @@ export function initialOf(name: string | null | undefined): string {
 }
 
 /** Oldest first, so a new cart goes to the end of the list. */
-export function sortByCreation<T extends Pick<CartSummary, 'id' | 'createdAt'>>(carts: T[]): T[] {
+function sortByCreation<T extends Pick<CartSummary, 'id' | 'createdAt'>>(carts: T[]): T[] {
   return [...carts].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
 }
 
 /**
- * Each cart's pastel, by creation order. The first cart is the dark green
- * "Up next" card on Home, so the carts after it take Peach, Butter, Sky, Mint
- * in turn, as on the App patterns board. Neighbouring carts never share a color.
+ * The list after `cartId` becomes the favorite (or stops being it), in the
+ * order `GET /carts` will return: the favorite first, then the rest oldest
+ * first. Used to update Home before the backend answers.
+ */
+export function withFavorite<T extends Pick<CartSummary, 'id' | 'createdAt' | 'isFavorite'>>(
+  carts: T[],
+  cartId: string,
+  favorite: boolean,
+): T[] {
+  const updated = carts.map((cart) => ({
+    ...cart,
+    isFavorite: cart.id === cartId ? favorite : favorite ? false : cart.isFavorite,
+  }));
+  const sorted = sortByCreation(updated);
+  return [...sorted.filter((cart) => cart.isFavorite), ...sorted.filter((cart) => !cart.isFavorite)];
+}
+
+/**
+ * Each cart's pastel, by creation order, not by position on Home: a cart keeps
+ * its color when it becomes the favorite and moves to the "Up next" card.
+ * The second-oldest cart is Peach, then Butter, Sky, Mint in turn, as on the
+ * App patterns board. The oldest is Mint: before favorites it was always the
+ * green "Up next" card, so it never showed a pastel.
  */
 export function cartColorsById(carts: Pick<CartSummary, 'id' | 'createdAt'>[]): Record<string, CartColorSet> {
   const colors: Record<string, CartColorSet> = {};

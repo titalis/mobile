@@ -1,7 +1,7 @@
 import { queryOptions, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useAuth, type AuthedRequest } from '@/auth/auth-provider';
-import { sortByCreation } from '@/lib/cart';
+import { withFavorite } from '@/lib/cart';
 
 import type { CartDetail, CartItemUnit, CartListResponse } from './types';
 
@@ -21,15 +21,15 @@ export function cartDetailQuery(request: AuthedRequest, cartId: string) {
 }
 
 /**
- * The carts the user belongs to (`GET /carts`), oldest first so new carts go
- * to the end. (The backend sends them most recently changed first.)
+ * The carts the user belongs to (`GET /carts`), in Home order as the backend
+ * sends them: the favorite first, then the rest oldest first.
  */
 export function useCarts() {
   const { authedRequest } = useAuth();
   return useQuery({
     queryKey: cartKeys.list(),
     queryFn: () => authedRequest<CartListResponse>('/carts'),
-    select: (data) => sortByCreation(data.carts),
+    select: (data) => data.carts,
   });
 }
 
@@ -110,6 +110,46 @@ export function useCartItemActions() {
   });
 
   return { add, setQuantity, remove };
+}
+
+/**
+ * Makes a cart the user's favorite, replacing any other, or removes it
+ * (`PUT` / `DELETE /carts/:id/favorite`). Home and the cart update right away;
+ * if the call fails they go back to how they were.
+ */
+export function useFavoriteCart() {
+  const { authedRequest } = useAuth();
+  const queryClient = useQueryClient();
+  const detailKeys = [...cartKeys.all, 'detail'];
+
+  return useMutation({
+    mutationFn: ({ cartId, favorite }: { cartId: string; favorite: boolean }) =>
+      authedRequest<void>(`/carts/${cartId}/favorite`, { method: favorite ? 'PUT' : 'DELETE' }),
+    onMutate: async ({ cartId, favorite }) => {
+      // So a refetch already on its way can't overwrite the optimistic state.
+      await queryClient.cancelQueries({ queryKey: cartKeys.all });
+      const list = queryClient.getQueryData<CartListResponse>(cartKeys.list());
+      const details = queryClient.getQueriesData<CartDetail>({ queryKey: detailKeys });
+
+      if (list) queryClient.setQueryData(cartKeys.list(), { carts: withFavorite(list.carts, cartId, favorite) });
+      for (const [key, detail] of details) {
+        if (!detail) continue;
+        const isFavorite = detail.id === cartId ? favorite : favorite ? false : detail.isFavorite;
+        if (isFavorite !== detail.isFavorite) queryClient.setQueryData(key, { ...detail, isFavorite });
+      }
+      return { list, details };
+    },
+    onError: (_error, _variables, saved) => {
+      if (!saved) return;
+      if (saved.list) queryClient.setQueryData(cartKeys.list(), saved.list);
+      for (const [key, detail] of saved.details) queryClient.setQueryData(key, detail);
+    },
+    onSettled: (_data, _error, { cartId }) =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: cartKeys.list(), exact: true }),
+        queryClient.invalidateQueries({ queryKey: cartKeys.detail(cartId), exact: true }),
+      ]),
+  });
 }
 
 /** A cart that already holds a product, and how much of it. */
