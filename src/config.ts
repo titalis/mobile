@@ -1,5 +1,5 @@
 /**
- * Runtime configuration from .env (see .env.example).
+ * Runtime configuration from the .env files (see .env.example).
  * Only EXPO_PUBLIC_* variables reach the app, and Expo inlines them at build time,
  * so each one must be read with its full name.
  */

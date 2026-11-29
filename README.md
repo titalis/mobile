@@ -29,9 +29,10 @@ This is the iOS and Android app, built with [Expo](https://expo.dev) and React N
 ```bash
 npm install
 cp .env.example .env
+cp .env.example .env.development.local
 ```
 
-Fill in `.env`. See [Environment variables](#environment-variables).
+Keep only the Google client IDs in `.env` and only `EXPO_PUBLIC_API_URL` in `.env.development.local`. See [Environment variables](#environment-variables).
 
 ### 2. Build the development app (once)
 
@@ -60,11 +61,21 @@ adb reverse tcp:3000 tcp:3000
 
 ## Environment variables
 
-Values live in `.env` (git-ignored). `.env.example` lists them all. `EXPO_PUBLIC_*` values are built into the app, so **never put secrets here**. After changing `.env`, restart with `npx expo start --clear`.
+Values live in git-ignored `.env` files. `.env.example` lists them all. `EXPO_PUBLIC_*` values are built into the app, so **never put secrets here**. After changing an `.env` file, restart with `npx expo start --clear`.
+
+Each Expo command runs in development or production mode, and the mode picks the files, so debug builds talk to your local backend and release builds to the public one:
+
+| File | Loaded by | Holds |
+|---|---|---|
+| `.env` | Every build | The Google client IDs |
+| `.env.development.local` | `npx expo start`, debug `run:android` / `run:ios` | `EXPO_PUBLIC_API_URL` of your local backend |
+| `.env.production` | Release builds: `run:android --variant release`, `run:ios --configuration Release` | `EXPO_PUBLIC_API_URL` of the public backend (`https://`) |
+
+Don't create `.env.local`: it loads in both modes and overrides `.env.production`. EAS Build can't see these files; it will need the same values as EAS environment variables (`eas env:set`).
 
 | Variable | What it is |
 |---|---|
-| `EXPO_PUBLIC_API_URL` | Backend base URL. `http://localhost:3000` locally. On a phone over Wi-Fi, use your Mac's LAN IP |
+| `EXPO_PUBLIC_API_URL` | Backend base URL. Locally `http://localhost:3000`, or your Mac's LAN IP on a phone over Wi-Fi. In `.env.production`, the public `https://` URL |
 | `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Google OAuth **Web** client ID. Google issues the ID token for this client |
 | `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | Google OAuth **iOS** client ID. Also generates the iOS URL scheme in `app.config.ts`, so changing it needs an iOS rebuild |
 
@@ -126,7 +137,7 @@ src/
 ├── auth/                 # Session provider, Google Sign-In, secure storage
 ├── lib/                  # Backend client, query client, formatting, helpers
 ├── theme/                # Design tokens
-├── config.ts             # Values read from .env
+├── config.ts             # Values read from the .env files
 └── constants.ts          # App name and other constants
 docs/
 └── navigation.md         # Route map: every screen and how they connect
