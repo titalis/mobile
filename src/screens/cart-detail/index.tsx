@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useCart, useCarts } from '@/api/carts';
+import { useCart, useCarts, useFavoriteCart } from '@/api/carts';
 import { useAuth } from '@/auth/auth-provider';
 import { ScanFab } from '@/components/scan-fab';
 import { Shimmer } from '@/components/shimmer';
@@ -36,6 +36,11 @@ export function CartDetail({ cartId, onBack, onScan }: CartDetailProps) {
   const cart = useCart(cartId);
   const summary = carts.data?.find((c) => c.id === cartId);
   const detail = cart.data;
+  const favorite = useFavoriteCart();
+  const toggleFavorite = () => {
+    if (!detail || favorite.isPending) return;
+    favorite.mutate({ cartId, favorite: !detail.isFavorite });
+  };
 
   // Only the pull gesture shows the spinner, not background refetches.
   const [pulling, setPulling] = useState(false);
@@ -87,7 +92,13 @@ export function CartDetail({ cartId, onBack, onScan }: CartDetailProps) {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <StatusBar style="light" />
-      <CartHeader name={summary?.name} cart={detail} myUserId={user?.id} onBack={onBack} />
+      <CartHeader
+        name={summary?.name}
+        cart={detail}
+        myUserId={user?.id}
+        onBack={onBack}
+        onToggleFavorite={gone ? undefined : toggleFavorite}
+      />
 
       <ScrollView
         contentContainerStyle={[
@@ -99,6 +110,18 @@ export function CartDetail({ cartId, onBack, onScan }: CartDetailProps) {
           <RefreshControl refreshing={pulling} onRefresh={refresh} tintColor={colors.primary} colors={[colors.primary]} />
         }
       >
+        {favorite.isError && favorite.variables && !gone ? (
+          <View style={[styles.inlineError, { backgroundColor: colors.errorContainer }]} accessibilityRole="alert">
+            <ThemedText variant="bodyMedium" color="onErrorContainer" style={styles.flex}>
+              {favorite.variables.favorite ? 'Couldn’t add it to your favorites.' : 'Couldn’t remove it from your favorites.'}
+            </ThemedText>
+            <Pressable accessibilityRole="button" onPress={() => favorite.mutate(favorite.variables!)} hitSlop={12}>
+              <ThemedText variant="labelLarge" color="onErrorContainer">
+                Retry
+              </ThemedText>
+            </Pressable>
+          </View>
+        ) : null}
         {detail && cart.isError && !gone ? (
           <View style={[styles.inlineError, { backgroundColor: colors.errorContainer }]} accessibilityRole="alert">
             <ThemedText variant="bodyMedium" color="onErrorContainer" style={styles.flex}>

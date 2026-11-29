@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { CartDetail } from '@/api/types';
-import { ArrowLeftIcon } from '@/components/icons';
+import { ArrowLeftIcon, StarIcon } from '@/components/icons';
 import { MemberAvatars } from '@/components/member-avatars';
 import { ThemedText } from '@/components/themed-text';
 import { estimatedTotal, membersLabel } from '@/lib/cart';
@@ -15,6 +15,8 @@ type CartHeaderProps = {
   cart: CartDetail | undefined;
   myUserId: string | undefined;
   onBack: () => void;
+  /** Shown once the cart has loaded. Omit to hide the star (e.g. a deleted cart). */
+  onToggleFavorite?: () => void;
 };
 
 /** "$ 48.300"; "$ 0" for an empty cart; "—" while loading or when no store has prices. */
@@ -26,7 +28,7 @@ function totalLabel(cart: CartDetail | undefined) {
 }
 
 /** The dark green top of a cart: name, who's in it, and the estimated total. */
-export function CartHeader({ name, cart, myUserId, onBack }: CartHeaderProps) {
+export function CartHeader({ name, cart, myUserId, onBack, onToggleFavorite }: CartHeaderProps) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const total = totalLabel(cart);
@@ -42,6 +44,21 @@ export function CartHeader({ name, cart, myUserId, onBack }: CartHeaderProps) {
         >
           <ArrowLeftIcon color={colors.onFeature} />
         </Pressable>
+        {cart && onToggleFavorite ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={cart.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+            accessibilityState={{ selected: cart.isFavorite }}
+            onPress={onToggleFavorite}
+            style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
+          >
+            <StarIcon
+              size={22}
+              filled={cart.isFavorite}
+              color={cart.isFavorite ? colors.featureAccent : colors.onFeature}
+            />
+          </Pressable>
+        ) : null}
       </View>
 
       <View style={styles.body}>

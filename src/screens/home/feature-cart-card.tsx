@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { CartDetail, CartSummary } from '@/api/types';
+import { StarIcon } from '@/components/icons';
 import { MemberAvatars } from '@/components/member-avatars';
 import { ThemedText } from '@/components/themed-text';
 import { estimatedTotal } from '@/lib/cart';
@@ -14,7 +15,7 @@ type FeatureCartCardProps = {
   onPress?: () => void;
 };
 
-/** The dark green "Up next" card: the most recently changed cart. */
+/** The dark green "Up next" card: the user's favorite cart, or the oldest one when there's no favorite. */
 export function FeatureCartCard({ cart, detail, onPress }: FeatureCartCardProps) {
   const colors = useColors();
   const estimate = detail ? estimatedTotal(detail) : null;
@@ -28,15 +29,18 @@ export function FeatureCartCard({ cart, detail, onPress }: FeatureCartCardProps)
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Up next: ${cart.name}, ${formatItemCount(cart.itemCount)}, estimated total ${totalLabel}`}
+      accessibilityLabel={`Up next${cart.isFavorite ? ', your favorite' : ''}: ${cart.name}, ${formatItemCount(cart.itemCount)}, estimated total ${totalLabel}`}
       onPress={onPress}
       style={({ pressed }) => [styles.card, { backgroundColor: colors.feature }, pressed && styles.pressed]}
     >
       <View style={styles.top}>
         <View style={styles.titles}>
-          <ThemedText variant="labelMedium" style={[styles.eyebrow, { color: colors.featureLabel }]}>
-            Up next
-          </ThemedText>
+          <View style={styles.eyebrowRow}>
+            <ThemedText variant="labelMedium" style={[styles.eyebrow, { color: colors.featureLabel }]}>
+              Up next
+            </ThemedText>
+            {cart.isFavorite ? <StarIcon size={14} filled color={colors.featureAccent} /> : null}
+          </View>
           <ThemedText variant="titleLarge" style={[styles.bold, { color: colors.onFeature }]} numberOfLines={2}>
             {cart.name}
           </ThemedText>
@@ -79,6 +83,11 @@ const styles = StyleSheet.create({
   titles: {
     flex: 1,
     gap: spacing.xxs,
+  },
+  eyebrowRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
   },
   eyebrow: {
     fontFamily: fonts.bold,

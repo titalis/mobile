@@ -121,6 +121,15 @@ export function FlashIcon({ size = 24, color, strokeWidth = 2, filled = false }:
 }
 
 /** Keyboard: type a code by hand. */
+/** Outline star; filled when the cart is the favorite. */
+export function StarIcon({ size = 24, color, strokeWidth = 2, filled = false }: IconProps & { filled?: boolean }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill={filled ? color : 'none'} stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.85L12 16.9l-5.25 2.75 1-5.85L3.5 9.7l5.9-.9z" />
+    </Svg>
+  );
+}
+
 export function KeyboardIcon({ size = 24, color, strokeWidth = 2 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
