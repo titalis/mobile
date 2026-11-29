@@ -1,4 +1,4 @@
-import type { CartDetail, CartStoreTotal, CartSummary } from '@/api/types';
+import type { CartDetail, CartItem, CartMember, CartOffer, CartStoreTotal, CartSummary } from '@/api/types';
 import { cartColorOrder, cartColors, type CartColorSet } from '@/theme';
 
 /**
@@ -34,4 +34,34 @@ export function cartColorsById(carts: Pick<CartSummary, 'id' | 'createdAt'>[]): 
     colors[cart.id] = cartColors[cartColorOrder[(index + cartColorOrder.length - 1) % cartColorOrder.length]];
   });
   return colors;
+}
+
+/** "Sofi" from "Sofía Pérez"; null when there's no name. */
+function firstName(name: string | null): string | null {
+  return name?.trim().split(/\s+/)[0] || null;
+}
+
+/** "Just you", "You and Sofi", "You, Sofi and Juan", "You, Sofi and 3 more". */
+export function membersLabel(members: CartMember[], myUserId: string | undefined): string {
+  const others = members.filter((m) => m.userId !== myUserId).map((m) => firstName(m.name) ?? 'a member');
+  if (others.length === 0) return 'Just you';
+  if (others.length === 1) return `You and ${others[0]}`;
+  if (others.length === 2) return `You, ${others[0]} and ${others[1]}`;
+  return `You, ${others[0]} and ${others.length - 1} more`;
+}
+
+/** "Added by you", "Added by Sofi", or "Added by a former member" when their account is gone. */
+export function addedByLabel(item: Pick<CartItem, 'addedBy'>, myUserId: string | undefined): string {
+  if (!item.addedBy) return 'Added by a former member';
+  if (item.addedBy.userId === myUserId) return 'Added by you';
+  return `Added by ${firstName(item.addedBy.name) ?? 'a member'}`;
+}
+
+/**
+ * An item's price at the store the cart's estimated total uses, so every row
+ * adds up to the total in the header. Null when that store doesn't sell it.
+ */
+export function offerAt(item: Pick<CartItem, 'offers'>, store: CartStoreTotal | null): CartOffer | null {
+  if (!store) return null;
+  return item.offers.find((offer) => offer.providerSlug === store.providerSlug) ?? null;
 }

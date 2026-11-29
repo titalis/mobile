@@ -28,6 +28,7 @@ export default function HomeRoute() {
 
   return (
     <Home
+      onOpenCart={(id) => router.push({ pathname: '/cart/[id]', params: { id } })}
       onNewCart={() => router.push('/new-cart')}
       onSearch={() => router.push('/search')}
       onScan={() => router.push('/scanner')}
