@@ -10,7 +10,7 @@ import { fonts, radius, spacing, tabularNums, useColors } from '@/theme';
 
 type CartItemRowProps = {
   item: CartItem;
-  /** The store the header's total uses; prices come from it. */
+  /** The store whose prices the rows show (`preferredStore`). */
   store: CartStoreTotal | null;
   myUserId: string | undefined;
   /** Draws the divider above every row but the first. */

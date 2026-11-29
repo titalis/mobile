@@ -24,7 +24,8 @@ export function MemberAvatars({
   ringColor,
   size = 32,
 }: {
-  members: CartMember[];
+  /** The full list or the `GET /carts` preview: only the first 3 are drawn. */
+  members: Pick<CartMember, 'userId' | 'name'>[];
   /** The surface color, drawn around each avatar so they read as separate. */
   ringColor: string;
   size?: number;

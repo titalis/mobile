@@ -1,18 +1,16 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import type { CartDetail, CartSummary } from '@/api/types';
+import type { CartSummary } from '@/api/types';
 import { CartIcon } from '@/components/icons';
 import { ThemedText } from '@/components/themed-text';
-import { estimatedTotal } from '@/lib/cart';
-import { formatItemCount, formatPrice } from '@/lib/format';
+import { estimateLabel, unpricedLabel } from '@/lib/cart';
+import { formatItemCount } from '@/lib/format';
 import { fonts, lightColors, radius, sizes, spacing, tabularNums, type CartColorSet } from '@/theme';
 
 type CartTileProps = {
   cart: CartSummary;
   /** The cart's pastel (see `cartColorsById`). */
   color: CartColorSet;
-  /** Full cart, for the total. Undefined while it loads. */
-  detail?: CartDetail;
   onPress?: () => void;
 };
 
@@ -22,14 +20,14 @@ function whoLabel(memberCount: number) {
 }
 
 /** A cart in the Home grid, on its own pastel. Pastels carry their own ink, so it looks the same in dark mode. */
-export function CartTile({ cart, color, detail, onPress }: CartTileProps) {
-  const estimate = detail ? estimatedTotal(detail) : null;
-  const totalLabel = !detail ? '—' : estimate ? formatPrice(estimate.total, estimate.currency) : formatPrice(0);
+export function CartTile({ cart, color, onPress }: CartTileProps) {
+  const totalLabel = estimateLabel(cart);
+  const unpriced = unpricedLabel(cart.estimate);
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${cart.name}, ${formatItemCount(cart.itemCount)}, ${whoLabel(cart.memberCount)}, estimated total ${totalLabel}`}
+      accessibilityLabel={`${cart.name}, ${formatItemCount(cart.itemCount)}, ${whoLabel(cart.memberCount)}, estimated total ${totalLabel}${unpriced ? `, ${unpriced}` : ''}`}
       onPress={onPress}
       style={({ pressed }) => [styles.tile, { backgroundColor: color.background }, pressed && styles.pressed]}
     >
@@ -52,6 +50,11 @@ export function CartTile({ cart, color, detail, onPress }: CartTileProps) {
         <ThemedText variant="titleLarge" style={[styles.bold, styles.ink, styles.price, tabularNums]}>
           {totalLabel}
         </ThemedText>
+        {unpriced ? (
+          <ThemedText variant="bodySmall" style={{ color: color.inkMuted }}>
+            {unpriced}
+          </ThemedText>
+        ) : null}
       </View>
     </Pressable>
   );

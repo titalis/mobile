@@ -22,6 +22,12 @@ export type CartSummary = {
   createdAt: string;
   /** Changes on any edit to the cart, its items or its members. */
   updatedAt: string;
+  /** The first 3 members, in the same order as `GET /carts/:id`. `memberCount` has the full count. */
+  members: CartMemberPreview[];
+  /** Same as `totals` in `GET /carts/:id`. */
+  totals: CartStoreTotal[];
+  /** Same as `estimate` in `GET /carts/:id`. */
+  estimate: CartEstimate | null;
 };
 
 /** `GET /carts`, in Home order: the favorite first, then the rest oldest first. */
@@ -74,6 +80,26 @@ export type CartStoreTotal = {
   itemsMissing: number;
 };
 
+/**
+ * The cart's estimated total: each item at the lowest price any store has
+ * today, times its quantity. Null for an empty cart or one with no prices.
+ */
+export type CartEstimate = {
+  currency: string;
+  total: number;
+  /** Items with at least one price; all of them are in `total`. */
+  itemsPriced: number;
+  /** Items no store sells today; not in `total`. */
+  itemsUnpriced: number;
+};
+
+/** A member as listed in `GET /carts`. */
+export type CartMemberPreview = {
+  userId: string;
+  name: string | null;
+  role: CartRole;
+};
+
 export type CartMember = {
   userId: string;
   /** Never the email. Apple users may have no name. */
@@ -97,6 +123,7 @@ export type CartDetail = {
   items: CartItem[];
   /** One entry per store that sells at least one product in the cart. */
   totals: CartStoreTotal[];
+  estimate: CartEstimate | null;
 };
 
 /** `POST /carts/:id/invites`. The code is shown once; build the share link around it. */

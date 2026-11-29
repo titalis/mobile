@@ -1,14 +1,31 @@
-import type { CartDetail, CartItem, CartMember, CartOffer, CartStoreTotal, CartSummary } from '@/api/types';
+import type { CartDetail, CartEstimate, CartItem, CartMember, CartOffer, CartStoreTotal, CartSummary } from '@/api/types';
+import { formatPrice } from '@/lib/format';
 import { cartColorOrder, cartColors, type CartColorSet } from '@/theme';
 
 /**
- * The store total to show as a cart's "Estimated total".
- * Prefers the store that sells the most items (a store missing items looks
- * cheaper than it is), then the cheapest. Null if no store sells anything in it.
+ * The store whose prices the cart screen's rows show. Prefers the store that
+ * sells the most items, then the cheapest. Null if no store sells anything in
+ * the cart. Not the "Estimated total": that's `cart.estimate`, from the backend.
  */
-export function estimatedTotal(cart: Pick<CartDetail, 'totals'>): CartStoreTotal | null {
+export function preferredStore(cart: Pick<CartDetail, 'totals'>): CartStoreTotal | null {
   if (cart.totals.length === 0) return null;
   return [...cart.totals].sort((a, b) => a.itemsMissing - b.itemsMissing || a.total - b.total)[0];
+}
+
+/** "$ 48.300"; "$ 0" for an empty cart; "—" when none of its items has a price. */
+export function estimateLabel(cart: { itemCount: number; estimate: CartEstimate | null }): string {
+  if (cart.estimate) return formatPrice(cart.estimate.total, cart.estimate.currency);
+  return cart.itemCount === 0 ? formatPrice(0) : '—';
+}
+
+/**
+ * "+1 item without price", shown next to a total that leaves items out. Null
+ * when every item is priced, or when none is (the total is "—" then).
+ */
+export function unpricedLabel(estimate: CartEstimate | null): string | null {
+  const count = estimate?.itemsUnpriced ?? 0;
+  if (count === 0) return null;
+  return `+${count} ${count === 1 ? 'item' : 'items'} without price`;
 }
 
 /** "M" for "María", "?" when there's no name. */
@@ -62,7 +79,7 @@ function firstName(name: string | null): string | null {
 }
 
 /** "Just you", "You and Sofi", "You, Sofi and Juan", "You, Sofi and 3 more". */
-export function membersLabel(members: CartMember[], myUserId: string | undefined): string {
+export function membersLabel(members: Pick<CartMember, 'userId' | 'name'>[], myUserId: string | undefined): string {
   const others = members.filter((m) => m.userId !== myUserId).map((m) => firstName(m.name) ?? 'a member');
   if (others.length === 0) return 'Just you';
   if (others.length === 1) return `You and ${others[0]}`;

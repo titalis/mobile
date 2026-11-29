@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useCartDetails, useCarts } from '@/api/carts';
+import { useCarts } from '@/api/carts';
 import type { CartSummary } from '@/api/types';
 import { useAuth } from '@/auth/auth-provider';
 import { ThemedText } from '@/components/themed-text';
@@ -48,8 +48,6 @@ export function Home({ onOpenCart, onNewCart, onSearch, onScan, onProfile }: Hom
 
   const carts = useCarts();
   const cartList = carts.data;
-  // GET /carts has no totals or member names, so each cart's detail is loaded too.
-  const details = useCartDetails(cartList?.map((cart) => cart.id) ?? []);
 
   // Only the pull-to-refresh gesture shows the spinner, not background refetches.
   const [pulling, setPulling] = useState(false);
@@ -110,7 +108,6 @@ export function Home({ onOpenCart, onNewCart, onSearch, onScan, onProfile }: Hom
             {featured ? (
               <FeatureCartCard
                 cart={featured}
-                detail={details.byId[featured.id]}
                 onPress={onOpenCart ? () => onOpenCart(featured.id) : undefined}
               />
             ) : (
@@ -130,7 +127,6 @@ export function Home({ onOpenCart, onNewCart, onSearch, onScan, onProfile }: Hom
                         key={item.id}
                         cart={item}
                         color={colorsById[item.id]}
-                        detail={details.byId[item.id]}
                         onPress={onOpenCart ? () => onOpenCart(item.id) : undefined}
                       />
                     ),
