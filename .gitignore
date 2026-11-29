@@ -30,9 +30,9 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files (.env.example is committed)
-.env
-.env*.local
+# env files hold each machine's URLs and IDs (.env.example is committed)
+.env*
+!.env.example
 
 # typescript
 *.tsbuildinfo
