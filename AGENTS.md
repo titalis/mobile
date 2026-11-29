@@ -52,8 +52,8 @@ description is the deliverable; treat it that way.
    name (e.g. `ruitzei/tita-12-cart-detail-screen`). Without one, use
    `feat/…`, `fix/…` or `chore/…`.
 2. **Implement**, then run `npx tsc --noEmit` and `npx expo lint`. Fix
-   failures. Run the app and walk through the manual test steps yourself
-   when a device or emulator is available.
+   failures. Write the manual test steps, but don't run them on your own
+   (see "Running the manual test steps" below).
 3. **Update docs** in the same branch (see "Docs" below), including
    [docs/navigation.md](docs/navigation.md) when routes change.
 4. **Draft the PR description** by filling in
@@ -68,6 +68,16 @@ description is the deliverable; treat it that way.
 
 An explicit instruction like "commit this" or "open the PR" counts as
 approval for that action only. Never merge PRs; the user does.
+
+### Running the manual test steps
+
+- **Ask first.** Unless the user already said, ask whether to run the steps
+  before opening the PR, after it's open, or not at all. Until they've been
+  run, Verification marks them "not run".
+- **Run only the written steps**, in order, with one screenshot per step.
+  Don't add steps or explore beyond them. If a step fails or can't be done
+  as written, stop and report it instead of improvising.
+- Report each step as pass or fail, with its screenshot.
 
 ## Project conventions
 
@@ -170,8 +180,12 @@ selectors or coordinates in this section.
    button; iOS: swipe from the left edge).*
 5. **Waiting** is part of Expect: *Within a few seconds, …* for anything that
    loads.
-6. Cover the error and empty states the change adds, not just the happy path.
-   Describe how to cause them (*Turn on airplane mode*).
+6. **Focus on the main flows** the change adds. Include an error or empty
+   state only when it's part of normal use and easy to reach in the app (an
+   empty cart, a barcode that isn't in the catalog). Skip states that need
+   the device or backend forced into failure (airplane mode, stopping the
+   backend) unless the user asks for them; mention them in **Where to look**
+   instead if they're risky.
 7. List steps that need the physical world (a real camera pointed at a
    barcode, hearing a sound, feeling a vibration) under **Needs a real
    device**, with the reason and an alternative when there is one ("Type the
