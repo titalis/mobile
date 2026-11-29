@@ -9,7 +9,7 @@ import { ScanFab } from '@/components/scan-fab';
 import { Shimmer } from '@/components/shimmer';
 import { ThemedText } from '@/components/themed-text';
 import { ApiError } from '@/lib/api';
-import { estimatedTotal } from '@/lib/cart';
+import { preferredStore } from '@/lib/cart';
 import { radius, sizes, spacing, tabularNums, useColors } from '@/theme';
 
 import { CartHeader } from './cart-header';
@@ -55,7 +55,8 @@ export function CartDetail({ cartId, onBack, onScan }: CartDetailProps) {
 
   // Deleted, or the user was removed from it.
   const gone = cart.error instanceof ApiError && cart.error.status === 404;
-  const store = detail ? estimatedTotal(detail) : null;
+  // The store whose prices the rows show. The header total is `detail.estimate` instead.
+  const store = detail ? preferredStore(detail) : null;
   const fabBottom = insets.bottom + spacing.xl;
 
   let body;

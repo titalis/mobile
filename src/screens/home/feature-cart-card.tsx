@@ -1,35 +1,28 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import type { CartDetail, CartSummary } from '@/api/types';
+import type { CartSummary } from '@/api/types';
 import { StarIcon } from '@/components/icons';
 import { MemberAvatars } from '@/components/member-avatars';
 import { ThemedText } from '@/components/themed-text';
-import { estimatedTotal } from '@/lib/cart';
-import { formatItemCount, formatPrice } from '@/lib/format';
+import { estimateLabel, unpricedLabel } from '@/lib/cart';
+import { formatItemCount } from '@/lib/format';
 import { fonts, radius, spacing, tabularNums, useColors } from '@/theme';
 
 type FeatureCartCardProps = {
   cart: CartSummary;
-  /** Full cart, for members and totals. Undefined while it loads. */
-  detail?: CartDetail;
   onPress?: () => void;
 };
 
 /** The dark green "Up next" card: the user's favorite cart, or the oldest one when there's no favorite. */
-export function FeatureCartCard({ cart, detail, onPress }: FeatureCartCardProps) {
+export function FeatureCartCard({ cart, onPress }: FeatureCartCardProps) {
   const colors = useColors();
-  const estimate = detail ? estimatedTotal(detail) : null;
-
-  const totalLabel = !detail
-    ? '—'
-    : estimate
-      ? formatPrice(estimate.total, estimate.currency)
-      : formatPrice(0);
+  const totalLabel = estimateLabel(cart);
+  const unpriced = unpricedLabel(cart.estimate);
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Up next${cart.isFavorite ? ', your favorite' : ''}: ${cart.name}, ${formatItemCount(cart.itemCount)}, estimated total ${totalLabel}`}
+      accessibilityLabel={`Up next${cart.isFavorite ? ', your favorite' : ''}: ${cart.name}, ${formatItemCount(cart.itemCount)}, estimated total ${totalLabel}${unpriced ? `, ${unpriced}` : ''}`}
       onPress={onPress}
       style={({ pressed }) => [styles.card, { backgroundColor: colors.feature }, pressed && styles.pressed]}
     >
@@ -45,7 +38,7 @@ export function FeatureCartCard({ cart, detail, onPress }: FeatureCartCardProps)
             {cart.name}
           </ThemedText>
         </View>
-        <MemberAvatars members={detail?.members ?? []} ringColor={colors.feature} />
+        <MemberAvatars members={cart.members} ringColor={colors.feature} />
       </View>
 
       <View style={styles.bottom}>
@@ -56,6 +49,11 @@ export function FeatureCartCard({ cart, detail, onPress }: FeatureCartCardProps)
           <ThemedText variant="displaySmall" style={[styles.amount, tabularNums, { color: colors.onFeature }]}>
             {totalLabel}
           </ThemedText>
+          {unpriced ? (
+            <ThemedText variant="bodySmall" style={{ color: colors.featureLabelMuted }}>
+              {unpriced}
+            </ThemedText>
+          ) : null}
         </View>
         <ThemedText variant="titleMedium" style={[styles.count, tabularNums, { color: colors.featureLabelMuted }]}>
           {formatItemCount(cart.itemCount)}

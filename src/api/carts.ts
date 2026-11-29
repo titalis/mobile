@@ -41,8 +41,7 @@ export function useCart(cartId: string) {
 
 /**
  * Several carts' details at once, keyed by cart id. Missing entries are still
- * loading or failed. Shares its cache with `useCart`, so opening a cart from
- * Home is instant.
+ * loading or failed. Shares its cache with `useCart`.
  */
 export function useCartDetails(cartIds: string[]) {
   const { authedRequest } = useAuth();
@@ -157,7 +156,8 @@ export type ProductInCart = { cartId: string; cartName: string; quantity: number
 
 /**
  * For every product in any of the user's carts, the carts that hold it.
- * Built from the cart details Home already loads, so it's usually instant.
+ * Built from each cart's detail. Home no longer loads those, so the first
+ * search fetches them; carts you've opened are already cached.
  */
 export function useProductsInCarts(): Map<string, ProductInCart[]> {
   const carts = useCarts();

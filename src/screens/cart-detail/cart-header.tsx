@@ -5,8 +5,8 @@ import type { CartDetail } from '@/api/types';
 import { ArrowLeftIcon, StarIcon } from '@/components/icons';
 import { MemberAvatars } from '@/components/member-avatars';
 import { ThemedText } from '@/components/themed-text';
-import { estimatedTotal, membersLabel } from '@/lib/cart';
-import { formatItemCount, formatPrice } from '@/lib/format';
+import { estimateLabel, membersLabel, unpricedLabel } from '@/lib/cart';
+import { formatItemCount } from '@/lib/format';
 import { fonts, radius, sizes, spacing, tabularNums, useColors } from '@/theme';
 
 type CartHeaderProps = {
@@ -19,19 +19,13 @@ type CartHeaderProps = {
   onToggleFavorite?: () => void;
 };
 
-/** "$ 48.300"; "$ 0" for an empty cart; "—" while loading or when no store has prices. */
-function totalLabel(cart: CartDetail | undefined) {
-  if (!cart) return '—';
-  const estimate = estimatedTotal(cart);
-  if (estimate) return formatPrice(estimate.total, estimate.currency);
-  return cart.items.length === 0 ? formatPrice(0) : '—';
-}
-
 /** The dark green top of a cart: name, who's in it, and the estimated total. */
 export function CartHeader({ name, cart, myUserId, onBack, onToggleFavorite }: CartHeaderProps) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const total = totalLabel(cart);
+  // "—" while loading.
+  const total = cart ? estimateLabel(cart) : '—';
+  const unpriced = cart ? unpricedLabel(cart.estimate) : null;
 
   return (
     <View style={[styles.header, { backgroundColor: colors.feature, paddingTop: insets.top + spacing.sm }]}>
@@ -81,7 +75,7 @@ export function CartHeader({ name, cart, myUserId, onBack, onToggleFavorite }: C
           ) : null}
         </View>
 
-        <View style={styles.totals} accessible accessibilityLabel={`Estimated total ${total}${cart ? `, ${formatItemCount(cart.itemCount)}` : ''}`}>
+        <View style={styles.totals} accessible accessibilityLabel={`Estimated total ${total}${unpriced ? `, ${unpriced}` : ''}${cart ? `, ${formatItemCount(cart.itemCount)}` : ''}`}>
           <View>
             <ThemedText variant="bodyMedium" style={{ color: colors.featureLabelMuted }}>
               Estimated total
@@ -89,6 +83,11 @@ export function CartHeader({ name, cart, myUserId, onBack, onToggleFavorite }: C
             <ThemedText variant="displaySmall" style={[styles.amount, tabularNums, { color: colors.onFeature }]}>
               {total}
             </ThemedText>
+            {unpriced ? (
+              <ThemedText variant="bodySmall" style={{ color: colors.featureLabelMuted }}>
+                {unpriced}
+              </ThemedText>
+            ) : null}
           </View>
           {cart ? (
             <ThemedText variant="titleMedium" style={[styles.count, tabularNums, { color: colors.featureLabelMuted }]}>
