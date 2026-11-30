@@ -135,7 +135,7 @@ export type CartInvite = {
 
 // ── Products ─────────────────────────────────────────────────────────────────
 
-/** One store's current price for a product (barcode lookup). */
+/** One store's current price for a product (barcode lookup and search). */
 export type ProductOffer = {
   provider: string;
   providerSlug: string;
@@ -184,11 +184,11 @@ export type ProductSearchResult = {
   weighable: boolean;
   format: string | null;
   unit: string | null;
-  price: number | null;
-  currency: string;
+  /** One entry per store that sells it, ordered by store name. Empty if none does. */
+  offers: ProductOffer[];
 };
 
-/** `GET /products/search?q=…&limit=…&offset=…` */
+/** `GET /products/search?q=…&limit=…&offset=…`. `total`, `limit` and `offset` count products. */
 export type ProductSearchResponse = {
   query: string;
   total: number;

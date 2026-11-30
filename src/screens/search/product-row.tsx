@@ -5,8 +5,8 @@ import type { ProductInCart } from '@/api/carts';
 import type { ProductSearchResult } from '@/api/types';
 import { CartIcon, ImageIcon } from '@/components/icons';
 import { ThemedText } from '@/components/themed-text';
-import { formatPrice, formatQuantity } from '@/lib/format';
-import { categoryColorFor, leafCategory } from '@/lib/product';
+import { formatQuantity } from '@/lib/format';
+import { categoryColorFor, leafCategory, offerPriceLabel } from '@/lib/product';
 import { radius, sizes, spacing, tabularNums, useColors } from '@/theme';
 
 type ProductRowProps = {
@@ -16,12 +16,9 @@ type ProductRowProps = {
   onAdd?: () => void;
 };
 
-/** "Dairy · $ 1.890", "Produce · $ 2.600 / kg", or "No price yet". */
+/** "Dairy · $ 1.890", "Produce · $ 2.600 / kg", "Dairy · $ 1.790 at Coto" (cheapest of several stores), or "No price yet". */
 function metaLine(product: ProductSearchResult) {
-  const price =
-    product.price === null
-      ? 'No price yet'
-      : `${formatPrice(product.price, product.currency)}${product.weighable ? ' / kg' : ''}`;
+  const price = offerPriceLabel(product.offers, product.weighable);
   const category = leafCategory(product.categoryPath);
   return category ? `${category} · ${price}` : price;
 }

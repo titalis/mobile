@@ -1,3 +1,5 @@
+import type { ProductOffer } from '@/api/types';
+import { formatPrice } from '@/lib/format';
 import { cartColorOrder, cartColors, type CartColorSet } from '@/theme';
 
 /**
@@ -7,6 +9,23 @@ import { cartColorOrder, cartColors, type CartColorSet } from '@/theme';
 export function leafCategory(categoryPath: string | null): string | null {
   const leaf = categoryPath?.split('>').at(-1)?.trim();
   return leaf ? leaf : null;
+}
+
+/** The store selling it cheapest, or null if no store does. */
+export function cheapestOffer(offers: ProductOffer[]): ProductOffer | null {
+  return offers.reduce<ProductOffer | null>((min, offer) => (min === null || offer.price < min.price ? offer : min), null);
+}
+
+/**
+ * A product's price for a list row: "$ 1.890", "$ 2.600 / kg", or the
+ * cheapest of several stores with its name, "$ 1.790 at Coto".
+ * "No price yet" when no store sells it.
+ */
+export function offerPriceLabel(offers: ProductOffer[], weighable: boolean): string {
+  const cheapest = cheapestOffer(offers);
+  if (!cheapest) return 'No price yet';
+  const price = `${formatPrice(cheapest.price, cheapest.currency)}${weighable ? ' / kg' : ''}`;
+  return offers.length > 1 ? `${price} at ${cheapest.provider}` : price;
 }
 
 /** One of the four pastels, always the same for the same text. */
