@@ -1,15 +1,17 @@
 import { CameraView, useCameraPermissions, type BarcodeType } from 'expo-camera';
+import { useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCarts } from '@/api/carts';
+import type { ProductLookup } from '@/api/types';
 import { CartIcon, ChevronDownIcon, CloseIcon, FlashIcon, KeyboardIcon, SearchIcon } from '@/components/icons';
 import { ThemedText } from '@/components/themed-text';
 import { fonts, radius, sizes, spacing, typography } from '@/theme';
 
-import { CartPicker } from './cart-picker';
+import { CartPicker } from '@/components/cart-picker';
 import { scannerColors } from './colors';
 import { ManualEntry } from './manual-entry';
 import { ResultCard } from './result-card';
@@ -21,6 +23,8 @@ type ScannerProps = {
   initialCartId?: string;
   onClose: () => void;
   onSearchInstead: () => void;
+  /** Tapping the scanned product: opens its product detail, acting on the cart it went into. */
+  onOpenProduct?: (product: ProductLookup, cartId: string) => void;
 };
 
 /** Grocery barcodes. UPC-A is EAN-13 with a leading 0; the backend accepts both. */
@@ -53,7 +57,7 @@ function viewfinderState(result: ScanResult | null, looking: boolean): Viewfinde
 }
 
 /** Scan products straight into a cart. Source: the four "Scanner" artboards. */
-export function Scanner({ initialCartId, onClose, onSearchInstead }: ScannerProps) {
+export function Scanner({ initialCartId, onClose, onSearchInstead, onOpenProduct }: ScannerProps) {
   const insets = useSafeAreaInsets();
   const [permission, requestPermission] = useCameraPermissions();
   const carts = useCarts();
@@ -72,10 +76,12 @@ export function Scanner({ initialCartId, onClose, onSearchInstead }: ScannerProp
     if (permission?.status === 'undetermined' && permission.canAskAgain) requestPermission();
   }, [permission, requestPermission]);
 
+  // False while another screen (product detail) is on top: the camera stops, so nothing is scanned unseen.
+  const focused = useIsFocused();
   const noCarts = carts.data !== undefined && cartList.length === 0;
   const cameraOn = !!permission?.granted && !noCarts;
   // Keep scanning while a result shows ("Keep scanning"), but not behind a picker or the keyboard.
-  const scanning = cameraOn && !!cart && overlay === null;
+  const scanning = cameraOn && focused && !!cart && overlay === null;
 
   const [title, hint] = !permission?.granted
     ? permission && !permission.canAskAgain
@@ -124,6 +130,9 @@ export function Scanner({ initialCartId, onClose, onSearchInstead }: ScannerProp
         onChangeCart={() => setOverlay('moveItem')}
         onRetry={session.retry}
         onSearchInstead={onSearchInstead}
+        onOpenProduct={
+          onOpenProduct && 'product' in result ? () => onOpenProduct(result.product, result.cartId) : undefined
+        }
       />
     );
   } else {
@@ -143,7 +152,8 @@ export function Scanner({ initialCartId, onClose, onSearchInstead }: ScannerProp
         <CameraView
           style={StyleSheet.absoluteFill}
           facing="back"
-          enableTorch={torch}
+          active={focused}
+          enableTorch={focused && torch}
           barcodeScannerSettings={{ barcodeTypes: BARCODE_TYPES }}
           // Passing undefined pauses scanning (the preview stays on).
           onBarcodeScanned={scanning ? ({ data }) => session.handleBarcode(data, 'camera') : undefined}

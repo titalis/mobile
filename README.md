@@ -129,11 +129,11 @@ src/
 ├── app/                  # Routes only (Expo Router). Every file is a screen
 │   ├── _layout.tsx       #   Root: fonts, splash, providers, route guards
 │   ├── sign-in.tsx       #   Welcome / sign-in
-│   └── (app)/            #   Signed-in screens: Home, search, new cart, scanner
+│   └── (app)/            #   Signed-in screens: Home, search, new cart, scanner, cart, product
 ├── screens/              # Screen bodies that routes render, one folder each
-│   └── welcome/ home/ search/ scanner/
+│   └── welcome/ home/ search/ scanner/ cart-detail/ product-detail/
 ├── api/                  # TanStack Query hooks, query keys and backend DTOs
-├── components/           # Shared UI: ThemedText, icons, shimmer, animations
+├── components/           # Shared UI: ThemedText, icons, shimmer, animations, cart picker
 ├── auth/                 # Session provider, Google Sign-In, secure storage
 ├── lib/                  # Backend client, query client, formatting, helpers
 ├── theme/                # Design tokens

@@ -14,6 +14,8 @@ type ProductRowProps = {
   /** Carts that already hold this product. */
   inCarts: ProductInCart[];
   onAdd?: () => void;
+  /** Tapping the photo or text: opens the product detail. */
+  onOpen?: () => void;
 };
 
 /** "Dairy · $ 1.890", "Produce · $ 2.600 / kg", "Dairy · $ 1.790 at Coto" (cheapest of several stores), or "No price yet". */
@@ -35,44 +37,54 @@ function inCartsLabel(inCarts: ProductInCart[]) {
 const THUMB = 56;
 
 /** A search result: photo, name, category and price, which carts have it, and Add. */
-export function ProductRow({ product, inCarts, onAdd }: ProductRowProps) {
+export function ProductRow({ product, inCarts, onAdd, onOpen }: ProductRowProps) {
   const colors = useColors();
   const inCart = inCarts.length > 0;
   const pastel = categoryColorFor(product.categoryPath);
 
   return (
     <View style={[styles.row, { backgroundColor: colors.card }]}>
-      {product.image ? (
-        <Image
-          source={product.image}
-          contentFit="contain"
-          style={styles.thumb}
-          accessibilityIgnoresInvertColors
-          accessible={false}
-          transition={150}
-        />
-      ) : (
-        <View style={[styles.thumb, { backgroundColor: pastel.background }]}>
-          <ImageIcon size={22} color={pastel.ink} />
-        </View>
-      )}
-
-      <View style={styles.text}>
-        <ThemedText variant="titleMedium" numberOfLines={2}>
-          {product.name}
-        </ThemedText>
-        <ThemedText variant="bodyMedium" color="onSurfaceVariant" style={tabularNums} numberOfLines={1}>
-          {metaLine(product)}
-        </ThemedText>
-        {inCart ? (
-          <View style={styles.inCart}>
-            <CartIcon size={14} color={colors.primary} strokeWidth={2.2} />
-            <ThemedText variant="titleSmall" color="primary" style={[styles.flexShrink, tabularNums]} numberOfLines={1}>
-              {inCartsLabel(inCarts)}
-            </ThemedText>
+      {/* The photo and text open the product; Add stays its own button, so screen readers reach both. */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${product.name}, ${metaLine(product)}${inCart ? `, ${inCartsLabel(inCarts)}` : ''}`}
+        accessibilityHint="Shows its prices by store"
+        onPress={onOpen}
+        disabled={!onOpen}
+        style={({ pressed }) => [styles.open, pressed && styles.pressed]}
+      >
+        {product.image ? (
+          <Image
+            source={product.image}
+            contentFit="contain"
+            style={styles.thumb}
+            accessibilityIgnoresInvertColors
+            accessible={false}
+            transition={150}
+          />
+        ) : (
+          <View style={[styles.thumb, { backgroundColor: pastel.background }]}>
+            <ImageIcon size={22} color={pastel.ink} />
           </View>
-        ) : null}
-      </View>
+        )}
+
+        <View style={styles.text}>
+          <ThemedText variant="titleMedium" numberOfLines={2}>
+            {product.name}
+          </ThemedText>
+          <ThemedText variant="bodyMedium" color="onSurfaceVariant" style={tabularNums} numberOfLines={1}>
+            {metaLine(product)}
+          </ThemedText>
+          {inCart ? (
+            <View style={styles.inCart}>
+              <CartIcon size={14} color={colors.primary} strokeWidth={2.2} />
+              <ThemedText variant="titleSmall" color="primary" style={[styles.flexShrink, tabularNums]} numberOfLines={1}>
+                {inCartsLabel(inCarts)}
+              </ThemedText>
+            </View>
+          ) : null}
+        </View>
+      </Pressable>
 
       <Pressable
         accessibilityRole="button"
@@ -114,6 +126,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
+  },
+  open: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
   },
   text: {
     flex: 1,

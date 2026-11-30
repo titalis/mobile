@@ -21,6 +21,8 @@ type SearchProps = {
   onBack: () => void;
   /** Add button on a result. Opens the "add to a cart" sheet (not built yet). */
   onAddProduct?: (product: ProductSearchResult) => void;
+  /** Tapping a result: opens its product detail. */
+  onOpenProduct?: (product: ProductSearchResult) => void;
 };
 
 const RESULT_STAGGER_MS = 40;
@@ -44,7 +46,7 @@ function errorMessage(error: unknown) {
 }
 
 /** Product search. Source: "Home · search open" and "Search results" artboards. */
-export function Search({ onBack, onAddProduct }: SearchProps) {
+export function Search({ onBack, onAddProduct, onOpenProduct }: SearchProps) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
@@ -122,6 +124,7 @@ export function Search({ onBack, onAddProduct }: SearchProps) {
               product={item}
               inCarts={inCartsByProduct.get(item.id) ?? []}
               onAdd={() => addProduct(item)}
+              onOpen={onOpenProduct ? () => onOpenProduct(item) : undefined}
             />
           </FadeInUp>
         )}

@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { CartItem, CartStoreTotal } from '@/api/types';
 import { ThemedText } from '@/components/themed-text';
@@ -15,6 +15,8 @@ type CartItemRowProps = {
   myUserId: string | undefined;
   /** Draws the divider above every row but the first. */
   first: boolean;
+  /** Opens the product detail. */
+  onPress?: () => void;
 };
 
 export const CART_ITEM_ROW_MIN_HEIGHT = 72;
@@ -24,7 +26,7 @@ const THUMB = 48;
  * One product in the cart: photo, name, who added it and its unit price, and
  * on the right the line total and quantity. Source: "Cart detail" board.
  */
-export function CartItemRow({ item, store, myUserId, first }: CartItemRowProps) {
+export function CartItemRow({ item, store, myUserId, first, onPress }: CartItemRowProps) {
   const colors = useColors();
   const offer = offerAt(item, store);
   const perKg = item.unit === 'kg';
@@ -40,9 +42,16 @@ export function CartItemRow({ item, store, myUserId, first }: CartItemRowProps) 
   const pastel = pastelFor(item.name);
 
   return (
-    <View
-      style={[styles.row, !first && { borderTopWidth: 1, borderTopColor: colors.surfaceContainer }]}
-      accessible
+    <Pressable
+      onPress={onPress}
+      disabled={!onPress}
+      style={({ pressed }) => [
+        styles.row,
+        !first && { borderTopWidth: 1, borderTopColor: colors.surfaceContainer },
+        pressed && { backgroundColor: colors.surfaceContainerLow },
+      ]}
+      accessibilityRole="button"
+      accessibilityHint="Shows its prices by store"
       accessibilityLabel={`${item.name}, ${quantity}, ${lineTotal === '—' ? 'no price' : lineTotal}. ${meta}`}
     >
       {item.imageUrl ? (
@@ -78,7 +87,7 @@ export function CartItemRow({ item, store, myUserId, first }: CartItemRowProps) 
           {quantity}
         </ThemedText>
       </View>
-    </View>
+    </Pressable>
   );
 }
 

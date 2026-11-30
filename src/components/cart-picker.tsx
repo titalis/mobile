@@ -17,7 +17,7 @@ type CartPickerProps = {
   onCancel: () => void;
 };
 
-/** Picks the cart scans go into. Each cart shows its Home color. */
+/** Picks a cart (where scans go, or where to add a product). Each cart shows its Home color. */
 export function CartPicker({ title, carts, selectedId, onPick, onCancel }: CartPickerProps) {
   const colors = useColors();
   const colorsById = cartColorsById(carts);

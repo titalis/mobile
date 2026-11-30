@@ -11,6 +11,7 @@ export default function AppLayout() {
       {/* Search opens in place over Home in the design, so fade instead of sliding. */}
       <Stack.Screen name="search" options={{ headerShown: false, animation: 'fade' }} />
       <Stack.Screen name="cart/[id]" options={{ headerShown: false }} />
+      <Stack.Screen name="product/[id]" options={{ headerShown: false }} />
       {/* Full screen over everything: the camera is the whole screen. */}
       <Stack.Screen
         name="scanner"

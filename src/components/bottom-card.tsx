@@ -6,7 +6,7 @@ import { useReducedMotion } from '@/lib/use-reduced-motion';
 import { radius, spacing, useColors } from '@/theme';
 
 /**
- * The white card at the bottom of the scanner. Rises in (24 px, 280 ms) each
+ * A white card at the bottom of the screen (scanner, product detail). Rises in (24 px, 280 ms) each
  * time it mounts; give it a new `key` to replay that for a new result.
  */
 export function BottomCard({
