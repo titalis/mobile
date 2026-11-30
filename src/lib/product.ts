@@ -12,8 +12,8 @@ export function leafCategory(categoryPath: string | null): string | null {
 }
 
 /** The store selling it cheapest, or null if no store does. */
-export function cheapestOffer(offers: ProductOffer[]): ProductOffer | null {
-  return offers.reduce<ProductOffer | null>((min, offer) => (min === null || offer.price < min.price ? offer : min), null);
+export function cheapestOffer<T extends Pick<ProductOffer, 'price'>>(offers: T[]): T | null {
+  return offers.reduce<T | null>((min, offer) => (min === null || offer.price < min.price ? offer : min), null);
 }
 
 /**

@@ -8,6 +8,7 @@ import { useAuth } from '@/auth/auth-provider';
 import { ScanFab } from '@/components/scan-fab';
 import { Shimmer } from '@/components/shimmer';
 import { ThemedText } from '@/components/themed-text';
+import type { CartItem } from '@/api/types';
 import { ApiError } from '@/lib/api';
 import { preferredStore } from '@/lib/cart';
 import { radius, sizes, spacing, tabularNums, useColors } from '@/theme';
@@ -20,6 +21,8 @@ type CartDetailProps = {
   onBack: () => void;
   /** Scan into this cart. */
   onScan: () => void;
+  /** Tapping an item: opens its product detail. */
+  onOpenProduct?: (item: CartItem) => void;
 };
 
 function errorMessage(error: unknown) {
@@ -28,7 +31,7 @@ function errorMessage(error: unknown) {
 }
 
 /** One cart: who's in it, its estimated total and its products. Source: "Cart detail" board. */
-export function CartDetail({ cartId, onBack, onScan }: CartDetailProps) {
+export function CartDetail({ cartId, onBack, onScan, onOpenProduct }: CartDetailProps) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
@@ -83,7 +86,14 @@ export function CartDetail({ cartId, onBack, onScan }: CartDetailProps) {
         </View>
         <View style={[styles.list, { backgroundColor: colors.card }]}>
           {detail.items.map((item, index) => (
-            <CartItemRow key={item.productId} item={item} store={store} myUserId={user?.id} first={index === 0} />
+            <CartItemRow
+              key={item.productId}
+              item={item}
+              store={store}
+              myUserId={user?.id}
+              first={index === 0}
+              onPress={onOpenProduct ? () => onOpenProduct(item) : undefined}
+            />
           ))}
         </View>
       </View>

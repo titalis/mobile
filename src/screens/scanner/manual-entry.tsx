@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { BottomCard } from '@/components/bottom-card';
 import { ThemedText } from '@/components/themed-text';
 import { fonts, radius, spacing, typography, useColors } from '@/theme';
 
-import { BottomCard } from './bottom-card';
 import { FilledButton } from './result-card';
 
 /** PLUs of weighed products can be 3 digits; EANs are 8 or 13. */

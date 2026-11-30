@@ -3,13 +3,13 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import type { ProductLookup } from '@/api/types';
+import { BottomCard } from '@/components/bottom-card';
 import { ImageIcon, MinusIcon, PlusIcon } from '@/components/icons';
 import { ThemedText } from '@/components/themed-text';
 import { formatPrice } from '@/lib/format';
 import { categoryColorFor, leafCategory } from '@/lib/product';
 import { fonts, radius, spacing, tabularNums, useColors, type ColorScheme } from '@/theme';
 
-import { BottomCard } from './bottom-card';
 import type { KnownScanResult, ScanResult } from './use-scan-session';
 
 type ResultCardProps = {
@@ -22,6 +22,8 @@ type ResultCardProps = {
   onUndo: () => void;
   onDismiss: () => void;
   onChangeCart: () => void;
+  /** Tapping the product: opens its product detail. */
+  onOpenProduct?: () => void;
   onRetry: () => void;
   onSearchInstead: () => void;
 };
@@ -77,33 +79,44 @@ function KnownProduct({
   onUndo,
   onDismiss,
   onChangeCart,
+  onOpenProduct,
 }: ResultCardProps & { result: KnownScanResult }) {
   const colors = useColors();
   const { product } = result;
   const added = result.kind === 'added';
   const pastel = categoryColorFor(product.categoryPath);
+  const status = added ? `Added to ${cartName}` : `Already in ${cartName}`;
 
   return (
     <>
-      <Header
-        thumb={
-          product.image ? (
-            <Image
-              source={product.image}
-              contentFit="contain"
-              style={[styles.thumb, { borderColor: colors.surfaceVariant, borderWidth: 1 }]}
-              accessible={false}
-              transition={150}
-            />
-          ) : (
-            <Thumb background={pastel.background} ink={pastel.ink} />
-          )
-        }
-        status={added ? `Added to ${cartName}` : `Already in ${cartName}`}
-        statusColor={added ? 'primary' : 'tertiary'}
-        title={product.name}
-        meta={metaLine(product)}
-      />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${status}: ${product.name}, ${metaLine(product)}`}
+        accessibilityHint="Shows its prices by store"
+        onPress={onOpenProduct}
+        disabled={!onOpenProduct}
+        style={({ pressed }) => pressed && styles.dimmed}
+      >
+        <Header
+          thumb={
+            product.image ? (
+              <Image
+                source={product.image}
+                contentFit="contain"
+                style={[styles.thumb, { borderColor: colors.surfaceVariant, borderWidth: 1 }]}
+                accessible={false}
+                transition={150}
+              />
+            ) : (
+              <Thumb background={pastel.background} ink={pastel.ink} />
+            )
+          }
+          status={status}
+          statusColor={added ? 'primary' : 'tertiary'}
+          title={product.name}
+          meta={metaLine(product)}
+        />
+      </Pressable>
 
       <View style={styles.actions}>
         <View style={[styles.stepper, { backgroundColor: colors.secondaryContainer }]}>

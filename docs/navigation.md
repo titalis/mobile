@@ -22,11 +22,14 @@ flowchart TD
   scanner -. "Search instead (replace)" .-> search
   home -- "cart card" --> cartDetail["<b>/cart/[id]</b><br/>Cart detail"]
   cartDetail -- "Scan button (cartId)" --> scanner
+  search -- "result photo or name" --> product["<b>/product/[id]</b><br/>Product detail · prices by store"]
+  cartDetail -- "item row (cartId)" --> product
+  scanner -- "scanned product (cartId)" --> product
 
   classDef layout fill:#EDEEEB,stroke:#72796C,color:#1B1C18
   classDef screen fill:#FFFFFF,stroke:#1C6D23,color:#1B1C18
   class root,appStack layout
-  class signIn,home,search,newCart,scanner,cartDetail screen
+  class signIn,home,search,newCart,scanner,cartDetail,product screen
 ```
 
 Solid arrows are `router.push` (back returns to the previous screen); dotted
@@ -44,6 +47,7 @@ either `sign-in` or `(app)`, never both.
 | `/new-cart` | `src/app/(app)/new-cart.tsx` | Form sheet, fits content, grabber | None | Home "New cart" tile |
 | `/cart/[id]` | `src/app/(app)/cart/[id].tsx` | Stack, no header | `id`: the cart | Home cart cards ("Up next" and the grid) |
 | `/scanner` | `src/app/(app)/scanner.tsx` | Full-screen modal, slides up | `cartId?`: cart to scan into (default: the "Up next" cart) | Home "Scan" button; cart detail "Scan" button (with `cartId`) |
+| `/product/[id]` | `src/app/(app)/product/[id].tsx` | Stack, no header | `id`: the product; `cartId?`: the cart its bottom bar acts on. The list leaves the product in `rememberProduct` (`src/lib/product-summary.ts`) before opening it | Search result photo or name; cart detail item row (with `cartId`); scanner's scanned product (with `cartId`) |
 
 ## Highlighting changes in a PR
 
@@ -60,10 +64,10 @@ assigning the nodes your PR touches:
 
 Color new edges too. Edges are numbered from 0 in the order they're written
 in the diagram, so count to yours and add a `linkStyle` line. The graph above
-has edges 0–8, so the first edge a PR appends is 9:
+has edges 0–11, so the first edge a PR appends is 12:
 
 ```text
-  linkStyle 9 stroke:#1C6D23,stroke-width:3px
+  linkStyle 12 stroke:#1C6D23,stroke-width:3px
 ```
 
 Put a legend line under the diagram in the PR, e.g. "🟩 added · 🟧 changed ·
