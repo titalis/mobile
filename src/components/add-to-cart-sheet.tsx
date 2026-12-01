@@ -1,12 +1,13 @@
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { BottomSheet, RNHostView } from '@expo/ui';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { RNHostView } from '@expo/ui';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCartItemActions, useCarts, useProductsInCarts } from '@/api/carts';
 import type { CartItemUnit } from '@/api/types';
 import { CartIcon, CheckIcon, ImageIcon, MinusIcon, PlusIcon } from '@/components/icons';
+import { NativeSheet } from '@/components/native-sheet';
 import { ThemedText } from '@/components/themed-text';
 import { cartColorsById } from '@/lib/cart';
 import { formatItemCount, formatPrice, formatQuantity } from '@/lib/format';
@@ -45,6 +46,9 @@ type AddToCartSheetProps = {
 export function AddToCartSheet({ visible, product, onClose, selectedCartId, onSelectCart }: AddToCartSheetProps) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  // The native sheet doesn't limit its React Native content's width, so long names would
+  // run off the edge instead of wrapping. Pin the content to the screen width.
+  const { width } = useWindowDimensions();
   const carts = useCarts().data ?? [];
   const colorsById = cartColorsById(carts);
   const inCarts = useProductsInCarts().get(product.id) ?? [];
@@ -83,9 +87,9 @@ export function AddToCartSheet({ visible, product, onClose, selectedCartId, onSe
   return (
     // A native sheet (Material on Android, SwiftUI on iOS): drag, scrim and animation come
     // from the platform. Its React Native content goes in through one RNHostView.
-    <BottomSheet isPresented={visible} onDismiss={onClose} contentPadding={0} containerColor={colors.card}>
+    <NativeSheet isPresented={visible} onDismiss={onClose} containerColor={colors.card}>
       <RNHostView matchContents={{ vertical: true }}>
-        <View accessibilityLabel="Add to a cart" style={[styles.sheet, { paddingBottom: insets.bottom + spacing.lg }]}>
+        <View accessibilityLabel="Add to a cart" style={[styles.sheet, { width, paddingBottom: insets.bottom + spacing.lg }]}>
           <View style={styles.header}>
             {product.image ? (
               <Image source={product.image} contentFit="contain" style={styles.photo} accessible={false} />
@@ -249,7 +253,7 @@ export function AddToCartSheet({ visible, product, onClose, selectedCartId, onSe
           </Pressable>
         </View>
       </RNHostView>
-    </BottomSheet>
+    </NativeSheet>
   );
 }
 
@@ -260,7 +264,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: spacing.md,
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.sm,
     paddingBottom: spacing.lg,
@@ -268,7 +272,7 @@ const styles = StyleSheet.create({
   photo: {
     width: 56,
     height: 56,
-    borderRadius: 14,
+    borderRadius: radius.md,
   },
   placeholder: {
     alignItems: 'center',
@@ -312,14 +316,14 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: spacing.md,
     minHeight: 64,
     paddingLeft: spacing.md,
   },
   nameRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: spacing.xs,
   },
   tile: {
     width: sizes.tile,
@@ -351,7 +355,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: spacing.xs,
     paddingLeft: spacing.md,
     paddingRight: spacing.lg,
     borderWidth: 1,
