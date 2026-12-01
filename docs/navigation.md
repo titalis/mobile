@@ -17,7 +17,6 @@ flowchart TD
   appStack --> home["<b>/</b><br/>Home · carts summary"]
 
   home -- "search bar" --> search["<b>/search</b><br/>Product search<br/><i>fade</i>"]
-  home -- "New cart tile" --> newCart["<b>/new-cart</b><br/>New cart<br/><i>form sheet</i>"]
   home -- "Scan button" --> scanner["<b>/scanner</b><br/>Barcode scanner<br/><i>full-screen modal</i>"]
   scanner -. "Search instead (replace)" .-> search
   home -- "cart card" --> cartDetail["<b>/cart/[id]</b><br/>Cart detail"]
@@ -25,11 +24,15 @@ flowchart TD
   search -- "result photo or name" --> product["<b>/product/[id]</b><br/>Product detail · prices by store"]
   cartDetail -- "item row (cartId)" --> product
   scanner -- "scanned product (cartId)" --> product
+  home -- "Add cart tile" --> addCart["<b>/add-cart</b><br/>Add a cart · create or join<br/><i>form sheet</i>"]
+  addCart -. "Create a cart (replace)" .-> newCart["<b>/new-cart</b><br/>New cart<br/><i>form sheet</i>"]
+  addCart -. "Join a cart (replace)" .-> join["<b>/join</b><br/>Join a cart · invite code<br/><i>form sheet</i>"]
+  join -. "Back (replace)" .-> addCart
 
   classDef layout fill:#EDEEEB,stroke:#72796C,color:#1B1C18
   classDef screen fill:#FFFFFF,stroke:#1C6D23,color:#1B1C18
   class root,appStack layout
-  class signIn,home,search,newCart,scanner,cartDetail,product screen
+  class signIn,home,search,newCart,scanner,cartDetail,product,addCart,join screen
 ```
 
 Solid arrows are `router.push` (back returns to the previous screen); dotted
@@ -44,7 +47,9 @@ either `sign-in` or `(app)`, never both.
 | `/sign-in` | `src/app/sign-in.tsx` | Stack, fade | None | App launch when signed out |
 | `/` | `src/app/(app)/index.tsx` | Stack, no header | None | App launch when signed in |
 | `/search` | `src/app/(app)/search.tsx` | Stack, fade, no header | None | Home search bar; scanner "Search instead" |
-| `/new-cart` | `src/app/(app)/new-cart.tsx` | Form sheet, fits content, grabber | None | Home "New cart" tile |
+| `/new-cart` | `src/app/(app)/new-cart.tsx` | Form sheet, fits content, grabber | None | "Add a cart" sheet → "Create a cart" (replaces it) |
+| `/add-cart` | `src/app/(app)/add-cart.tsx` | Form sheet, fits content, grabber | None | Home "Add cart" tile; "Back" in the join sheet (replaces it) |
+| `/join` | `src/app/(app)/join.tsx` | Form sheet, fits content, grabber | `code?`: fills the field. Invite links use this path (see README, "Sharing a cart") | "Add a cart" sheet → "Join a cart" (replaces it) |
 | `/cart/[id]` | `src/app/(app)/cart/[id].tsx` | Stack, no header | `id`: the cart | Home cart cards ("Up next" and the grid) |
 | `/scanner` | `src/app/(app)/scanner.tsx` | Full-screen modal, slides up | `cartId?`: cart to scan into (default: the "Up next" cart) | Home "Scan" button; cart detail "Scan" button (with `cartId`) |
 | `/product/[id]` | `src/app/(app)/product/[id].tsx` | Stack, no header | `id`: the product; `cartId?`: the cart its bottom bar acts on. The list leaves the product in `rememberProduct` (`src/lib/product-summary.ts`) before opening it | Search result photo or name; cart detail item row (with `cartId`); scanner's scanned product (with `cartId`) |
@@ -64,10 +69,10 @@ assigning the nodes your PR touches:
 
 Color new edges too. Edges are numbered from 0 in the order they're written
 in the diagram, so count to yours and add a `linkStyle` line. The graph above
-has edges 0–11, so the first edge a PR appends is 12:
+has edges 0–14, so the first edge a PR appends is 15:
 
 ```text
-  linkStyle 12 stroke:#1C6D23,stroke-width:3px
+  linkStyle 15 stroke:#1C6D23,stroke-width:3px
 ```
 
 Put a legend line under the diagram in the PR, e.g. "🟩 added · 🟧 changed ·

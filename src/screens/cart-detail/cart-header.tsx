@@ -1,8 +1,8 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { CartDetail } from '@/api/types';
-import { ArrowLeftIcon, StarIcon } from '@/components/icons';
+import { ArrowLeftIcon, PersonAddIcon, StarIcon } from '@/components/icons';
 import { MemberAvatars } from '@/components/member-avatars';
 import { ThemedText } from '@/components/themed-text';
 import { estimateLabel, membersLabel, unpricedLabel } from '@/lib/cart';
@@ -17,10 +17,14 @@ type CartHeaderProps = {
   onBack: () => void;
   /** Shown once the cart has loaded. Omit to hide the star (e.g. a deleted cart). */
   onToggleFavorite?: () => void;
+  /** Shown once the cart has loaded: creates an invite and opens the share sheet. */
+  onShare?: () => void;
+  /** The invite is being created. */
+  sharing?: boolean;
 };
 
 /** The dark green top of a cart: name, who's in it, and the estimated total. */
-export function CartHeader({ name, cart, myUserId, onBack, onToggleFavorite }: CartHeaderProps) {
+export function CartHeader({ name, cart, myUserId, onBack, onToggleFavorite, onShare, sharing = false }: CartHeaderProps) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   // "—" while loading.
@@ -38,21 +42,40 @@ export function CartHeader({ name, cart, myUserId, onBack, onToggleFavorite }: C
         >
           <ArrowLeftIcon color={colors.onFeature} />
         </Pressable>
-        {cart && onToggleFavorite ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={cart.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-            accessibilityState={{ selected: cart.isFavorite }}
-            onPress={onToggleFavorite}
-            style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
-          >
-            <StarIcon
-              size={22}
-              filled={cart.isFavorite}
-              color={cart.isFavorite ? colors.featureAccent : colors.onFeature}
-            />
-          </Pressable>
-        ) : null}
+        <View style={styles.actions}>
+          {cart && onShare ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Share cart"
+              accessibilityHint="Sends an invite link to join this cart"
+              accessibilityState={{ busy: sharing, disabled: sharing }}
+              disabled={sharing}
+              onPress={onShare}
+              style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
+            >
+              {sharing ? (
+                <ActivityIndicator color={colors.onFeature} />
+              ) : (
+                <PersonAddIcon size={22} color={colors.onFeature} />
+              )}
+            </Pressable>
+          ) : null}
+          {cart && onToggleFavorite ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={cart.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+              accessibilityState={{ selected: cart.isFavorite }}
+              onPress={onToggleFavorite}
+              style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
+            >
+              <StarIcon
+                size={22}
+                filled={cart.isFavorite}
+                color={cart.isFavorite ? colors.featureAccent : colors.onFeature}
+              />
+            </Pressable>
+          ) : null}
+        </View>
       </View>
 
       <View style={styles.body}>
@@ -111,6 +134,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+  },
+  actions: {
+    flexDirection: 'row',
   },
   iconButton: {
     width: sizes.minTouchTarget,

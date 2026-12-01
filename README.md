@@ -129,9 +129,9 @@ src/
 ├── app/                  # Routes only (Expo Router). Every file is a screen
 │   ├── _layout.tsx       #   Root: fonts, splash, providers, route guards
 │   ├── sign-in.tsx       #   Welcome / sign-in
-│   └── (app)/            #   Signed-in screens: Home, search, new cart, scanner, cart, product
+│   └── (app)/            #   Signed-in screens: Home, search, add/new/join cart, scanner, cart, product
 ├── screens/              # Screen bodies that routes render, one folder each
-│   └── welcome/ home/ search/ scanner/ cart-detail/ product-detail/
+│   └── welcome/ home/ search/ add-cart/ scanner/ cart-detail/ product-detail/
 ├── api/                  # TanStack Query hooks, query keys and backend DTOs
 ├── components/           # Shared UI: ThemedText, icons, shimmer, animations, cart picker
 ├── auth/                 # Session provider, Google Sign-In, secure storage
@@ -144,6 +144,18 @@ docs/
 ```
 
 Generated native folders (`android/`, `ios/`) are not committed. Expo creates them from `app.json` and `app.config.ts`.
+
+## Sharing a cart
+
+"Share cart" in a cart's header creates an invite (`POST /carts/:id/invites`) and opens the phone's share sheet with a link:
+
+```
+https://app.titalis.com/join?code=<code>
+```
+
+- `<code>` is the backend's invite code: 24 random, case-sensitive characters. It expires after 7 days, and each share creates a new one.
+- Nothing serves `app.titalis.com` yet, so tapping the link doesn't open the app. The person who receives it opens Titalis, taps "Add cart", then "Join a cart", and pastes the link or the code. The app reads the `code` parameter (`src/lib/invite.ts`).
+- The link's path matches the app's `/join` route. Making the link open the app later needs the domain to serve Android's `/.well-known/assetlinks.json` and iOS's `/.well-known/apple-app-site-association`, plus `android.intentFilters` and `ios.associatedDomains` in `app.json` (a new build).
 
 ## Design system
 
