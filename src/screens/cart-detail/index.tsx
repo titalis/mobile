@@ -17,6 +17,7 @@ import { deleteCartMessage, preferredStore } from '@/lib/cart';
 import { inviteMessage } from '@/lib/invite';
 import { radius, sizes, spacing, tabularNums, useColors } from '@/theme';
 
+import { AddItemField } from './add-item-field';
 import { CartHeader, HEADER_MENU_OFFSET } from './cart-header';
 import { CART_ITEM_ROW_MIN_HEIGHT, CartItemRow } from './cart-item-row';
 
@@ -29,6 +30,8 @@ type CartDetailProps = {
   onOpenProduct?: (item: CartItem) => void;
   /** The cart was deleted: leave its screen. */
   onDeleted: () => void;
+  /** "Add an item": opens search, which adds to this cart. */
+  onAddItem: () => void;
 };
 
 function errorMessage(error: unknown) {
@@ -37,7 +40,7 @@ function errorMessage(error: unknown) {
 }
 
 /** One cart: who's in it, its estimated total and its products. Source: "Cart detail" board. */
-export function CartDetail({ cartId, onBack, onScan, onOpenProduct, onDeleted }: CartDetailProps) {
+export function CartDetail({ cartId, onBack, onScan, onOpenProduct, onDeleted, onAddItem }: CartDetailProps) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
@@ -192,6 +195,7 @@ export function CartDetail({ cartId, onBack, onScan, onOpenProduct, onDeleted }:
           <RefreshControl refreshing={pulling} onRefresh={refresh} tintColor={colors.primary} colors={[colors.primary]} />
         }
       >
+        {!gone ? <AddItemField onPress={onAddItem} /> : null}
         {favorite.isError && favorite.variables && !gone ? (
           <View style={[styles.inlineError, { backgroundColor: colors.errorContainer }]} accessibilityRole="alert">
             <ThemedText variant="bodyMedium" color="onErrorContainer" style={styles.flex}>

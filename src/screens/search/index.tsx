@@ -11,6 +11,8 @@ import { FadeInUp } from '@/components/fade-in-up';
 import { Snackbar } from '@/components/snackbar';
 import { ThemedText } from '@/components/themed-text';
 import { ApiError } from '@/lib/api';
+import { cartColorsById } from '@/lib/cart';
+import { formatQuantity } from '@/lib/format';
 import { summaryFromSearch, type ProductSummary } from '@/lib/product-summary';
 import { MIN_QUERY_LENGTH, useRecentSearches } from '@/lib/recent-searches';
 import { radius, sizes, spacing, useColors } from '@/theme';
@@ -24,6 +26,8 @@ type SearchProps = {
   onBack: () => void;
   /** "Add" on a result when you have no carts yet: create or join one first. */
   onNoCarts?: () => void;
+  /** Opened from a cart's "Add an item": "Add" adds straight to this cart. */
+  cartId?: string;
   /** Tapping a result: opens its product detail. */
   onOpenProduct?: (product: ProductSearchResult) => void;
 };
@@ -49,7 +53,7 @@ function errorMessage(error: unknown) {
 }
 
 /** Product search. Source: "Home · search open" and "Search results" artboards. */
-export function Search({ onBack, onNoCarts, onOpenProduct }: SearchProps) {
+export function Search({ onBack, onNoCarts, onOpenProduct, cartId }: SearchProps) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
@@ -63,6 +67,9 @@ export function Search({ onBack, onNoCarts, onOpenProduct }: SearchProps) {
   // "Add" with one cart: added right away, with Undo.
   const [added, setAdded] = useState<{ message: string; undo?: () => void } | null>(null);
   const hideAdded = useCallback(() => setAdded(null), []);
+  // The cart this search adds to, when opened from one. Gone (deleted meanwhile): normal search.
+  const targetIndex = cartId ? carts.findIndex((c) => c.id === cartId) : -1;
+  const target = targetIndex >= 0 ? carts[targetIndex] : undefined;
 
   const [query, setQuery] = useState('');
   const debouncedQuery = useDebounced(query.trim(), DEBOUNCE_MS);
@@ -85,30 +92,42 @@ export function Search({ onBack, onNoCarts, onOpenProduct }: SearchProps) {
   const addProduct = (product: ProductSearchResult) => {
     // Searches that led somewhere are worth remembering.
     recentSearches.add(query);
-    if (carts.length === 0) {
+    if (target) {
+      addTo(target, product);
+    } else if (carts.length === 0) {
       onNoCarts?.();
     } else if (carts.length > 1) {
       setSheetProduct(summaryFromSearch(product));
       setSheetOpen(true);
     } else {
-      const cart = carts[0];
-      const before = inCartsByProduct.get(product.id)?.find((c) => c.cartId === cart.id)?.quantity;
-      actions.add.mutate(
-        { cartId: cart.id, productId: product.id },
-        {
-          onSuccess: () =>
-            setAdded({
-              message: `Added to ${cart.name}`,
-              // Back to what it was: removed if it wasn't there, else its old quantity.
-              undo: () =>
-                before === undefined
-                  ? actions.remove.mutate({ cartId: cart.id, productId: product.id })
-                  : actions.setQuantity.mutate({ cartId: cart.id, productId: product.id, quantity: before }),
-            }),
-          onError: () => setAdded({ message: `Couldn’t add it to ${cart.name}. Try again.` }),
-        },
-      );
+      addTo(carts[0], product);
     }
+  };
+
+  /** Adds 1 to `cart` right away, with "Added to {cart}" and Undo. */
+  const addTo = (cart: { id: string; name: string }, product: ProductSearchResult) => {
+    const before = inCartsByProduct.get(product.id)?.find((c) => c.cartId === cart.id)?.quantity;
+    actions.add.mutate(
+      { cartId: cart.id, productId: product.id },
+      {
+        onSuccess: (detail) => {
+          const item = detail.items.find((i) => i.productId === product.id);
+          setAdded({
+            // "Added to Roseti", or "Added to Roseti · 3×" when it was already there.
+            message:
+              before !== undefined && item
+                ? `Added to ${cart.name} · ${formatQuantity(item.quantity, item.unit)}`
+                : `Added to ${cart.name}`,
+            // Back to what it was: removed if it wasn't there, else its old quantity.
+            undo: () =>
+              before === undefined
+                ? actions.remove.mutate({ cartId: cart.id, productId: product.id })
+                : actions.setQuantity.mutate({ cartId: cart.id, productId: product.id, quantity: before }),
+          });
+        },
+        onError: () => setAdded({ message: `Couldn’t add it to ${cart.name}. Try again.` }),
+      },
+    );
   };
 
   const listHeader = !hasQuery ? (
@@ -147,6 +166,7 @@ export function Search({ onBack, onNoCarts, onOpenProduct }: SearchProps) {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <SearchHeader query={query} onChangeQuery={setQuery} onSubmit={submit} onBack={onBack} />
+      {target ? <AddingTo name={target.name} first={targetIndex === 0} color={cartColorsById(carts)[target.id]?.tile} /> : null}
 
       <FlatList
         data={hasQuery && !loading ? results : []}
@@ -191,11 +211,46 @@ export function Search({ onBack, onNoCarts, onOpenProduct }: SearchProps) {
   );
 }
 
+/** "Adding to Roseti", with the cart's Home color: "Add" goes straight to that cart. */
+function AddingTo({ name, first, color }: { name: string; first: boolean; color: string | undefined }) {
+  const colors = useColors();
+  // The first cart is the dark green "Up next" card on Home.
+  const dot = first ? colors.feature : (color ?? colors.secondaryContainer);
+  return (
+    <View
+      accessible
+      accessibilityLabel={`Adding to ${name}`}
+      style={[styles.addingTo, { backgroundColor: colors.card, borderBottomColor: colors.surfaceVariant }]}
+    >
+      <View style={[styles.addingToDot, { backgroundColor: dot }]} />
+      <ThemedText variant="titleSmall" color="onSurfaceVariant" numberOfLines={1} style={styles.flexShrink}>
+        Adding to <ThemedText variant="titleSmall">{name}</ThemedText>
+      </ThemedText>
+    </View>
+  );
+}
+
 function Separator() {
   return <View style={styles.separator} />;
 }
 
 const styles = StyleSheet.create({
+  addingTo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    borderBottomWidth: 1,
+  },
+  addingToDot: {
+    width: 12,
+    height: 12,
+    borderRadius: radius.full,
+  },
+  flexShrink: {
+    flexShrink: 1,
+  },
   screen: {
     flex: 1,
   },
