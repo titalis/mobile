@@ -16,6 +16,8 @@ type WelcomeProps = {
   /** Sign-in error to show above the buttons. */
   error?: string | null;
   onContinueWithApple?: () => void;
+  /** Shows "Continue with Apple". Off in builds without Sign in with Apple. */
+  showApple?: boolean;
   onOpenTerms?: () => void;
   onOpenPrivacy?: () => void;
 };
@@ -26,6 +28,7 @@ export function Welcome({
   googlePending = false,
   error,
   onContinueWithApple,
+  showApple = true,
   onOpenTerms,
   onOpenPrivacy,
 }: WelcomeProps) {
@@ -84,7 +87,9 @@ export function Welcome({
           loading={googlePending}
           disabled={googlePending}
         />
-        <SocialButton provider="apple" onPress={onContinueWithApple} disabled={googlePending} />
+        {showApple ? (
+          <SocialButton provider="apple" onPress={onContinueWithApple} disabled={googlePending} />
+        ) : null}
       </View>
 
       <ThemedText variant="bodySmall" color="onSurfaceVariant" style={styles.legal}>

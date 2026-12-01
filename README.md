@@ -78,6 +78,7 @@ Don't create `.env.local`: it loads in both modes and overrides `.env.production
 | `EXPO_PUBLIC_API_URL` | Backend base URL. Locally `http://localhost:3000`, or your Mac's LAN IP on a phone over Wi-Fi. In `.env.production`, the public `https://` URL |
 | `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Google OAuth **Web** client ID. Google issues the ID token for this client |
 | `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | Google OAuth **iOS** client ID. Also generates the iOS URL scheme in `app.config.ts`, so changing it needs an iOS rebuild |
+| `EXPO_PUBLIC_APPLE_SIGN_IN` | Optional. `false` builds without Sign in with Apple and hides its button. Needed to install on your iPhone with a free (personal) Apple team, which can't sign that capability. Changing it needs `npx expo prebuild --clean --platform ios` |
 
 ## Authentication
 
