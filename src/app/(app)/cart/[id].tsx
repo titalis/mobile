@@ -13,6 +13,8 @@ export default function CartRoute() {
       onBack={() => router.back()}
       onScan={() => router.push({ pathname: '/scanner', params: { cartId: id } })}
       onOpenProduct={(item) => openProduct(summaryFromCartItem(item), id)}
+      // Back to Home, whichever way the cart was opened (Home, or after joining it).
+      onDeleted={() => router.dismissTo('/')}
     />
   );
 }

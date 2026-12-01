@@ -1,5 +1,5 @@
 import type { CartDetail, CartEstimate, CartItem, CartMember, CartOffer, CartStoreTotal, CartSummary } from '@/api/types';
-import { formatPrice } from '@/lib/format';
+import { formatItemCount, formatPrice } from '@/lib/format';
 import { cartColorOrder, cartColors, type CartColorSet } from '@/theme';
 
 /**
@@ -76,6 +76,23 @@ export function cartColorsById(carts: Pick<CartSummary, 'id' | 'createdAt'>[]): 
 /** "Sofi" from "Sofía Pérez"; null when there's no name. */
 function firstName(name: string | null): string | null {
   return name?.trim().split(/\s+/)[0] || null;
+}
+
+/**
+ * The delete confirmation's text (board "Cart · delete confirmation"): "The cart and
+ * its 14 items will be removed for everyone in it, including Sofi. This can't be
+ * undone." Others are listed by first name ("Sofi and Juan", "Sofi, Juan and Ana").
+ * With no one else in the cart there's no one to name, so the "including" part is left out.
+ */
+export function deleteCartMessage(
+  cart: { itemCount: number; members: Pick<CartMember, 'userId' | 'name'>[] },
+  myUserId: string | undefined,
+): string {
+  const others = cart.members.filter((m) => m.userId !== myUserId).map((m) => firstName(m.name) ?? 'a member');
+  const names =
+    others.length <= 1 ? (others[0] ?? '') : `${others.slice(0, -1).join(', ')} and ${others[others.length - 1]}`;
+  const including = names ? `, including ${names}` : '';
+  return `The cart and its ${formatItemCount(cart.itemCount)} will be removed for everyone in it${including}. This can't be undone.`;
 }
 
 /** "Just you", "You and Sofi", "You, Sofi and Juan", "You, Sofi and 3 more". */

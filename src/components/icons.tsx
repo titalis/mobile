@@ -167,3 +167,23 @@ export function ChevronRightIcon({ size = 24, color, strokeWidth = 2.2 }: IconPr
     </Svg>
   );
 }
+
+/** Three vertical dots: "More options". */
+export function MoreVerticalIcon({ size = 24, color }: Omit<IconProps, 'strokeWidth'>) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
+      <Circle cx={12} cy={5} r={1.8} />
+      <Circle cx={12} cy={12} r={1.8} />
+      <Circle cx={12} cy={19} r={1.8} />
+    </Svg>
+  );
+}
+
+/** Trash can: delete. */
+export function TrashIcon({ size = 24, color, strokeWidth = 2 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
+    </Svg>
+  );
+}

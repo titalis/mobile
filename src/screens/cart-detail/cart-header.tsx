@@ -2,7 +2,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { CartDetail } from '@/api/types';
-import { ArrowLeftIcon, PersonAddIcon, StarIcon } from '@/components/icons';
+import { ArrowLeftIcon, MoreVerticalIcon, PersonAddIcon, StarIcon } from '@/components/icons';
 import { MemberAvatars } from '@/components/member-avatars';
 import { ThemedText } from '@/components/themed-text';
 import { estimateLabel, membersLabel, unpricedLabel } from '@/lib/cart';
@@ -21,10 +21,15 @@ type CartHeaderProps = {
   onShare?: () => void;
   /** The invite is being created. */
   sharing?: boolean;
+  /** "More options" (three dots). Shown only to the cart's owner, once the cart has loaded. */
+  onMoreOptions?: () => void;
 };
 
+/** Where the "More options" menu opens: under the header's buttons, relative to the top safe area. */
+export const HEADER_MENU_OFFSET = { top: spacing.sm + sizes.minTouchTarget, right: spacing.md };
+
 /** The dark green top of a cart: name, who's in it, and the estimated total. */
-export function CartHeader({ name, cart, myUserId, onBack, onToggleFavorite, onShare, sharing = false }: CartHeaderProps) {
+export function CartHeader({ name, cart, myUserId, onBack, onToggleFavorite, onShare, sharing = false, onMoreOptions }: CartHeaderProps) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   // "—" while loading.
@@ -73,6 +78,16 @@ export function CartHeader({ name, cart, myUserId, onBack, onToggleFavorite, onS
                 filled={cart.isFavorite}
                 color={cart.isFavorite ? colors.featureAccent : colors.onFeature}
               />
+            </Pressable>
+          ) : null}
+          {cart?.role === 'owner' && onMoreOptions ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="More options"
+              onPress={onMoreOptions}
+              style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
+            >
+              <MoreVerticalIcon size={22} color={colors.onFeature} />
             </Pressable>
           ) : null}
         </View>
