@@ -50,6 +50,9 @@ Element names in the steps are what the CLI selects on: the visible text, or the
 | Go back (Android: system back button) | `adb shell input keyevent 4`, **once**, then check the screen before pressing again (see below) |
 | Open {cart A} / the result | Tap its card by the start of its label, e.g. `desc=/^Up next: Roseti/`. List the elements first to find the label |
 | Copy from the share sheet / system dialog | System UI isn't part of the app's listing: use `scripts/ui.sh --all` to read it |
+| Swipe / drag a row (a quick move) | `adb shell input swipe x1 y x2 y <ms>`. Short and fast (e.g. 180 px in 60 ms) is a flick; slow (500 ms+) is a drag |
+| Drag and **hold** (to see the screen mid-gesture) | `adb shell input motionevent DOWN x y`, a few `MOVE x y` with short sleeps, capture the screen, then `UP x y`. Convert dp to px first: `adb shell wm density` (480 dpi → 1 dp = 3 px) |
+| Scroll the list | `adb shell input swipe 640 2200 640 1300 500` (vertical). Compare elements' `bounds` before and after to show the list moved |
 
 Anchor regexes with `^…$` so "Add cart" doesn't also match "Add cart item". Add `--wait=3000` to a tap when the target appears after something loads.
 
@@ -60,6 +63,10 @@ Anchor regexes with `^…$` so "Add cart" doesn't also match "Add cart item". Ad
   - `preflight.sh` and `adb shell dumpsys input_method | grep mInputShown` tell you whether the keyboard is open.
 - **If you leave the app by mistake**, reopen it with `adb shell monkey -p <package> -c android.intent.category.LAUNCHER 1`. The package is `android.package` in `app.json`. Say in the report that it happened, then redo the step.
 - **Never send `keyevent 82`** (menu). In a dev build it opens the developer menu over the app.
+- **Snackbars and toasts disappear in a few seconds** (the app's hide after 3.5–4 s), and an add or delete first waits for the backend. Checking a few seconds later, or after reviewing the previous screenshot, misses them.
+  - Do the action and the check in the same command: poll the layout right after the tap (e.g. every 0.2 s for 2–3 s) for the expected text, and capture the screen as soon as it shows.
+  - When the next step acts on the snackbar ("Undo"), tap it in that same command too, before reading any screenshot.
+  - If you miss it anyway, say so in the report and redo the step with fresh data. Don't mark it as failed when the app did what it should.
 - **An accessibility label replaced by state:** React Native can expose a button's state (e.g. "busy") as its `content-desc` when the button has no explicit `accessibilityLabel`.
   - Tap it by its visible text instead.
   - Mention it in the report as an accessibility issue to fix.
