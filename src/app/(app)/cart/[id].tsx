@@ -15,6 +15,7 @@ export default function CartRoute() {
       onOpenProduct={(item) => openProduct(summaryFromCartItem(item), id)}
       // Back to Home, whichever way the cart was opened (Home, or after joining it).
       onDeleted={() => router.dismissTo('/')}
+      onAddItem={() => router.push({ pathname: '/search', params: { cartId: id } })}
     />
   );
 }

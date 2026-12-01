@@ -31,6 +31,7 @@ flowchart TD
   join -- "joined (closes the sheet)" --> cartDetail
   cartDetail -. "Delete cart (dismissTo)" .-> home
   search -- "Add, with no carts" --> addCart
+  cartDetail -- "Add an item (cartId)" --> search
 
   classDef layout fill:#EDEEEB,stroke:#72796C,color:#1B1C18
   classDef screen fill:#FFFFFF,stroke:#1C6D23,color:#1B1C18
@@ -50,7 +51,7 @@ either `sign-in` or `(app)`, never both.
 |---|---|---|---|---|
 | `/sign-in` | `src/app/sign-in.tsx` | Stack, fade | None | App launch when signed out |
 | `/` | `src/app/(app)/index.tsx` | Stack, no header | None | App launch when signed in |
-| `/search` | `src/app/(app)/search.tsx` | Stack, fade, no header | None | Home search bar; scanner "Search instead" |
+| `/search` | `src/app/(app)/search.tsx` | Stack, fade, no header | `cartId?`: "Add" adds straight to this cart, and products open on it | Home search bar; scanner "Search instead"; cart detail "Add an item" (with `cartId`) |
 | `/new-cart` | `src/app/(app)/new-cart.tsx` | Form sheet, fits content, grabber | None | "Add a cart" sheet → "Create a cart" (replaces it) |
 | `/add-cart` | `src/app/(app)/add-cart.tsx` | Form sheet, fits content, grabber | None | Home "Add cart" tile; "Back" in the join sheet (replaces it); search "Add" when you have no carts |
 | `/join` | `src/app/(app)/join.tsx` | Form sheet, fits content, grabber | `code?`: fills the field. Invite links use this path (see README, "Sharing a cart") | "Add a cart" sheet → "Join a cart" (replaces it) |
@@ -73,10 +74,10 @@ assigning the nodes your PR touches:
 
 Color new edges too. Edges are numbered from 0 in the order they're written
 in the diagram, so count to yours and add a `linkStyle` line. The graph above
-has edges 0–17, so the first edge a PR appends is 18:
+has edges 0–18, so the first edge a PR appends is 19:
 
 ```text
-  linkStyle 18 stroke:#1C6D23,stroke-width:3px
+  linkStyle 19 stroke:#1C6D23,stroke-width:3px
 ```
 
 Put a legend line under the diagram in the PR, e.g. "🟩 added · 🟧 changed ·
