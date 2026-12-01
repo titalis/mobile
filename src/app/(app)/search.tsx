@@ -5,6 +5,11 @@ import { summaryFromSearch } from '@/lib/product-summary';
 import { Search } from '@/screens/search';
 
 export default function SearchRoute() {
-  // TODO: onAddProduct opens the "add to a cart" sheet once it's built.
-  return <Search onBack={() => router.back()} onOpenProduct={(product) => openProduct(summaryFromSearch(product))} />;
+  return (
+    <Search
+      onBack={() => router.back()}
+      onNoCarts={() => router.push('/add-cart')}
+      onOpenProduct={(product) => openProduct(summaryFromSearch(product))}
+    />
+  );
 }

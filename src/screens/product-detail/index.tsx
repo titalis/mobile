@@ -5,8 +5,8 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCartItemActions, useCarts, useProductsInCarts } from '@/api/carts';
-import { CartPicker } from '@/components/cart-picker';
-import { ArrowLeftIcon, CartIcon, ImageIcon, MinusIcon, PlusIcon } from '@/components/icons';
+import { AddToCartSheet, quantityStep, stepperQuantity } from '@/components/add-to-cart-sheet';
+import { ArrowLeftIcon, CartIcon, ChevronDownIcon, ImageIcon, MinusIcon, PlusIcon } from '@/components/icons';
 import { ThemedText } from '@/components/themed-text';
 import { formatQuantity } from '@/lib/format';
 import { cheapestOffer, pastelFor } from '@/lib/product';
@@ -22,7 +22,6 @@ type ProductDetailProps = {
   onBack: () => void;
 };
 
-const KG_STEP = 0.5;
 const BAR_HEIGHT = 92;
 
 /**
@@ -42,15 +41,13 @@ export function ProductDetail({ productId, cartId, onBack }: ProductDetailProps)
   const actions = useCartItemActions();
   const saving = actions.add.isPending || actions.setQuantity.isPending || actions.remove.isPending;
   const failed = actions.add.isError || actions.setQuantity.isError || actions.remove.isError;
-  const [picking, setPicking] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
 
-  // The cart the bottom bar acts on: the one it was opened from, else the first cart that has it.
-  const openedFrom = cartId ? cartList.find((c) => c.id === cartId) : undefined;
-  const target = openedFrom
-    ? { id: openedFrom.id, name: openedFrom.name }
-    : inCarts[0]
-      ? { id: inCarts[0].cartId, name: inCarts[0].cartName }
-      : undefined;
+  // The cart the bottom bar acts on. Until the user picks one in the sheet: the cart the
+  // screen was opened from, else the first cart (Home order) that holds the product.
+  const [chosenId, setChosenId] = useState<string | undefined>();
+  const selectedId = chosenId ?? cartId ?? inCarts[0]?.cartId;
+  const target = cartList.find((c) => c.id === selectedId);
   const entry = target ? inCarts.find((c) => c.cartId === target.id) : undefined;
 
   if (!product) {
@@ -60,28 +57,31 @@ export function ProductDetail({ productId, cartId, onBack }: ProductDetailProps)
   const best = cheapestOffer(product.offers);
   const pastel = pastelFor(product.name);
 
-  const addTo = (id: string) => actions.add.mutate({ cartId: id, productId });
+  const addTo = (id: string) => {
+    setChosenId(id);
+    actions.add.mutate({ cartId: id, productId });
+  };
   const addToCart = () => {
     if (saving) return;
     if (target) addTo(target.id);
     else if (cartList.length === 1) addTo(cartList[0].id);
-    else if (cartList.length > 1) setPicking(true);
+    else if (cartList.length > 1) setSheetOpen(true);
   };
   const change = (direction: 1 | -1) => {
     if (!entry || saving) return;
-    const step = entry.unit === 'kg' ? KG_STEP : 1;
-    const quantity = Math.round((entry.quantity + direction * step) * 1000) / 1000;
+    const quantity = Math.round((entry.quantity + direction * quantityStep(entry.unit)) * 1000) / 1000;
     if (quantity <= 0) actions.remove.mutate({ cartId: entry.cartId, productId });
     else actions.setQuantity.mutate({ cartId: entry.cartId, productId, quantity });
   };
 
-  const inCartLabel =
-    inCarts.length === 1
-      ? `In ${inCarts[0].cartName} · ${formatQuantity(inCarts[0].quantity, inCarts[0].unit)}`
-      : inCarts.length > 1
-        ? `In ${inCarts.length} carts`
-        : null;
-  const quantity = entry ? (entry.unit === 'kg' ? formatQuantity(entry.quantity, 'kg') : String(entry.quantity)) : '';
+  // "In Roseti · 2×", "· +1 more" when other carts hold it too. "Not in Super" after removing it there.
+  const others = inCarts.filter((c) => c.cartId !== target?.id).length;
+  const chipLabel = target
+    ? `${entry ? `In ${target.name} · ${formatQuantity(entry.quantity, entry.unit)}` : `Not in ${target.name}`}${
+        others > 0 ? ` · +${others} more` : ''
+      }`
+    : null;
+  const quantity = entry ? stepperQuantity(entry.quantity, entry.unit) : '';
 
   const details = [
     ['Barcode (EAN)', product.ean],
@@ -117,13 +117,25 @@ export function ProductDetail({ productId, cartId, onBack }: ProductDetailProps)
               <View style={[styles.chip, { backgroundColor: colors.card, borderColor: colors.outlineVariant }]}>
                 <ThemedText variant="titleSmall">{product.weighable ? 'Sold by weight' : 'Sold per unit'}</ThemedText>
               </View>
-              {inCartLabel ? (
-                <View style={[styles.chip, styles.inCartChip, { backgroundColor: colors.secondaryContainer }]}>
+              {chipLabel ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={chipLabel}
+                  accessibilityHint="Shows every cart, to add it to another or change which cart the buttons below use"
+                  onPress={() => setSheetOpen(true)}
+                  style={({ pressed }) => [
+                    styles.chip,
+                    styles.inCartChip,
+                    { backgroundColor: colors.secondaryContainer },
+                    pressed && styles.pressed,
+                  ]}
+                >
                   <CartIcon size={16} color={colors.onSecondaryContainer} strokeWidth={2.2} />
                   <ThemedText variant="titleSmall" color="onSecondaryContainer" style={tabularNums}>
-                    {inCartLabel}
+                    {chipLabel}
                   </ThemedText>
-                </View>
+                  <ChevronDownIcon size={16} color={colors.onSecondaryContainer} />
+                </Pressable>
               ) : null}
             </View>
           </View>
@@ -168,85 +180,91 @@ export function ProductDetail({ productId, cartId, onBack }: ProductDetailProps)
         </Pressable>
       </View>
 
-      {picking ? (
-        <View style={[styles.pickerLayer, { backgroundColor: colors.scrim }]}>
-          <CartPicker
-            title="Add to"
-            carts={cartList}
-            selectedId={undefined}
-            onPick={(id) => {
-              setPicking(false);
-              addTo(id);
-            }}
-            onCancel={() => setPicking(false)}
-          />
-        </View>
-      ) : (
-        <View style={[styles.bar, { backgroundColor: colors.card, paddingBottom: insets.bottom + spacing.lg }]}>
-          <View style={styles.flexShrink}>
-            <ThemedText variant="bodyMedium" color="onSurfaceVariant">
-              Best price
-            </ThemedText>
-            <ThemedText variant="titleLarge" style={[styles.bold, tabularNums]}>
-              {best ? offerPrice(best, product.weighable) : 'No price yet'}
-            </ThemedText>
-            {failed ? (
-              <ThemedText variant="bodySmall" color="error" accessibilityRole="alert">
-                Couldn’t save. Try again.
-              </ThemedText>
-            ) : null}
-          </View>
+      <AddToCartSheet
+        visible={sheetOpen}
+        product={product}
+        onClose={() => setSheetOpen(false)}
+        selectedCartId={target?.id}
+        onSelectCart={setChosenId}
+      />
 
-          {entry && target ? (
-            <View style={[styles.stepper, { backgroundColor: colors.secondaryContainer }]}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`One less in ${target.name}`}
-                disabled={saving}
-                onPress={() => change(-1)}
-                style={({ pressed }) => [styles.stepperButton, { backgroundColor: colors.card }, (pressed || saving) && styles.pressed]}
-              >
-                <MinusIcon size={18} color={colors.onSecondaryContainer} strokeWidth={2.5} />
-              </Pressable>
-              <ThemedText
-                variant="titleMedium"
-                color="onSecondaryContainer"
-                accessibilityLiveRegion="polite"
-                accessibilityLabel={`${quantity} in ${target.name}`}
-                style={[styles.quantity, styles.bold, tabularNums]}
-              >
-                {quantity}
+      <View style={[styles.bar, { backgroundColor: colors.card, paddingBottom: insets.bottom + spacing.lg }]}>
+        <View style={styles.flexShrink}>
+          {target ? (
+            <>
+              <ThemedText variant="titleMedium" numberOfLines={1} style={styles.bold}>
+                In {target.name}
               </ThemedText>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`One more in ${target.name}`}
-                disabled={saving}
-                onPress={() => change(1)}
-                style={({ pressed }) => [styles.stepperButton, { backgroundColor: colors.primary }, (pressed || saving) && styles.pressed]}
-              >
-                <PlusIcon size={18} color={colors.onPrimary} strokeWidth={2.5} />
-              </Pressable>
-            </View>
+              <ThemedText variant="bodyMedium" color="onSurfaceVariant" style={tabularNums}>
+                Best price {best ? offerPrice(best, product.weighable) : '—'}
+              </ThemedText>
+            </>
           ) : (
+            <>
+              <ThemedText variant="bodyMedium" color="onSurfaceVariant">
+                Best price
+              </ThemedText>
+              <ThemedText variant="titleLarge" style={[styles.bold, tabularNums]}>
+                {best ? offerPrice(best, product.weighable) : 'No price yet'}
+              </ThemedText>
+            </>
+          )}
+          {failed ? (
+            <ThemedText variant="bodySmall" color="error" accessibilityRole="alert">
+              Couldn’t save. Try again.
+            </ThemedText>
+          ) : null}
+        </View>
+
+        {entry && target ? (
+          <View style={[styles.stepper, { backgroundColor: colors.secondaryContainer }]}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={target ? `Add to ${target.name}` : 'Add to cart'}
-              disabled={saving || cartList.length === 0}
-              onPress={addToCart}
-              style={({ pressed }) => [
-                styles.addButton,
-                { backgroundColor: colors.primary },
-                (pressed || saving || cartList.length === 0) && styles.pressed,
-              ]}
+              accessibilityLabel={`One less in ${target.name}`}
+              disabled={saving}
+              onPress={() => change(-1)}
+              style={({ pressed }) => [styles.stepperButton, { backgroundColor: colors.card }, (pressed || saving) && styles.pressed]}
             >
-              <PlusIcon size={20} color={colors.onPrimary} strokeWidth={2.5} />
-              <ThemedText variant="titleMedium" color="onPrimary">
-                Add to cart
-              </ThemedText>
+              <MinusIcon size={18} color={colors.onSecondaryContainer} strokeWidth={2.5} />
             </Pressable>
-          )}
-        </View>
-      )}
+            <ThemedText
+              variant="titleMedium"
+              color="onSecondaryContainer"
+              accessibilityLiveRegion="polite"
+              accessibilityLabel={`${quantity} in ${target.name}`}
+              style={[styles.quantity, styles.bold, tabularNums]}
+            >
+              {quantity}
+            </ThemedText>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`One more in ${target.name}`}
+              disabled={saving}
+              onPress={() => change(1)}
+              style={({ pressed }) => [styles.stepperButton, { backgroundColor: colors.primary }, (pressed || saving) && styles.pressed]}
+            >
+              <PlusIcon size={18} color={colors.onPrimary} strokeWidth={2.5} />
+            </Pressable>
+          </View>
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={target ? `Add to ${target.name}` : 'Add to cart'}
+            disabled={saving || cartList.length === 0}
+            onPress={addToCart}
+            style={({ pressed }) => [
+              styles.addButton,
+              { backgroundColor: colors.primary },
+              (pressed || saving || cartList.length === 0) && styles.pressed,
+            ]}
+          >
+            <PlusIcon size={20} color={colors.onPrimary} strokeWidth={2.5} />
+            <ThemedText variant="titleMedium" color="onPrimary">
+              Add to cart
+            </ThemedText>
+          </Pressable>
+        )}
+      </View>
     </View>
   );
 }
@@ -411,14 +429,6 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingHorizontal: spacing.xl,
     borderRadius: radius.full,
-  },
-  pickerLayer: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    justifyContent: 'flex-end',
   },
   notAvailable: {
     justifyContent: 'center',
