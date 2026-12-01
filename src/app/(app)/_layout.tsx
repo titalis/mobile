@@ -5,6 +5,15 @@ import { useColors } from '@/theme';
 /** Signed-in part of the app. */
 export default function AppLayout() {
   const colors = useColors();
+  // Sheets that fit their content: New cart, Add a cart, Join a cart.
+  const sheet = {
+    presentation: 'formSheet',
+    sheetAllowedDetents: 'fitToContents',
+    sheetGrabberVisible: true,
+    sheetCornerRadius: 28,
+    headerShown: false,
+    contentStyle: { backgroundColor: colors.card },
+  } as const;
   return (
     <Stack screenOptions={{ contentStyle: { backgroundColor: colors.background } }}>
       <Stack.Screen name="index" options={{ headerShown: false }} />
@@ -22,17 +31,9 @@ export default function AppLayout() {
           contentStyle: { backgroundColor: '#14170F' },
         }}
       />
-      <Stack.Screen
-        name="new-cart"
-        options={{
-          presentation: 'formSheet',
-          sheetAllowedDetents: 'fitToContents',
-          sheetGrabberVisible: true,
-          sheetCornerRadius: 28,
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.card },
-        }}
-      />
+      <Stack.Screen name="new-cart" options={sheet} />
+      <Stack.Screen name="add-cart" options={sheet} />
+      <Stack.Screen name="join" options={sheet} />
     </Stack>
   );
 }

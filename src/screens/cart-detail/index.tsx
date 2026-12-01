@@ -1,9 +1,9 @@
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useCart, useCarts, useFavoriteCart } from '@/api/carts';
+import { useCart, useCarts, useCreateInvite, useFavoriteCart } from '@/api/carts';
 import { useAuth } from '@/auth/auth-provider';
 import { ScanFab } from '@/components/scan-fab';
 import { Shimmer } from '@/components/shimmer';
@@ -11,6 +11,7 @@ import { ThemedText } from '@/components/themed-text';
 import type { CartItem } from '@/api/types';
 import { ApiError } from '@/lib/api';
 import { preferredStore } from '@/lib/cart';
+import { inviteMessage } from '@/lib/invite';
 import { radius, sizes, spacing, tabularNums, useColors } from '@/theme';
 
 import { CartHeader } from './cart-header';
@@ -43,6 +44,18 @@ export function CartDetail({ cartId, onBack, onScan, onOpenProduct }: CartDetail
   const toggleFavorite = () => {
     if (!detail || favorite.isPending) return;
     favorite.mutate({ cartId, favorite: !detail.isFavorite });
+  };
+
+  // "Share cart": a new invite every time, since the backend can't show a code again.
+  const invite = useCreateInvite();
+  const share = () => {
+    if (!detail || invite.isPending) return;
+    invite.mutate(cartId, {
+      onSuccess: ({ code }) => {
+        // Closing the share sheet without sending is fine: the unused invite just expires.
+        Share.share({ message: inviteMessage(detail.name, code) }).catch(() => {});
+      },
+    });
   };
 
   // Only the pull gesture shows the spinner, not background refetches.
@@ -109,6 +122,8 @@ export function CartDetail({ cartId, onBack, onScan, onOpenProduct }: CartDetail
         myUserId={user?.id}
         onBack={onBack}
         onToggleFavorite={gone ? undefined : toggleFavorite}
+        onShare={gone ? undefined : share}
+        sharing={invite.isPending}
       />
 
       <ScrollView
@@ -127,6 +142,18 @@ export function CartDetail({ cartId, onBack, onScan, onOpenProduct }: CartDetail
               {favorite.variables.favorite ? 'Couldn’t add it to your favorites.' : 'Couldn’t remove it from your favorites.'}
             </ThemedText>
             <Pressable accessibilityRole="button" onPress={() => favorite.mutate(favorite.variables!)} hitSlop={12}>
+              <ThemedText variant="labelLarge" color="onErrorContainer">
+                Retry
+              </ThemedText>
+            </Pressable>
+          </View>
+        ) : null}
+        {invite.isError && !gone ? (
+          <View style={[styles.inlineError, { backgroundColor: colors.errorContainer }]} accessibilityRole="alert">
+            <ThemedText variant="bodyMedium" color="onErrorContainer" style={styles.flex}>
+              Couldn’t create an invite.
+            </ThemedText>
+            <Pressable accessibilityRole="button" onPress={share} hitSlop={12}>
               <ThemedText variant="labelLarge" color="onErrorContainer">
                 Retry
               </ThemedText>

@@ -12,13 +12,14 @@ import { fonts, radius, sizes, spacing, useColors } from '@/theme';
 
 import { CART_TILE_MIN_HEIGHT, CartTile } from './cart-tile';
 import { FeatureCartCard } from './feature-cart-card';
-import { NewCartTile } from './new-cart-tile';
+import { AddCartTile } from './add-cart-tile';
 import { ScanFab } from '@/components/scan-fab';
 import { SearchBar } from './search-bar';
 
 type HomeProps = {
   onOpenCart?: (cartId: string) => void;
-  onNewCart?: () => void;
+  /** The "Add cart" tile: create or join a cart. */
+  onAddCart?: () => void;
   onSearch?: () => void;
   onScan?: () => void;
   onProfile?: () => void;
@@ -41,7 +42,7 @@ function rowsOfTwo<T>(items: T[]): [T, T | undefined][] {
 }
 
 /** Home: a summary of the user's carts. Source: "Home · carts summary" artboard. */
-export function Home({ onOpenCart, onNewCart, onSearch, onScan, onProfile }: HomeProps) {
+export function Home({ onOpenCart, onAddCart, onSearch, onScan, onProfile }: HomeProps) {
   const insets = useSafeAreaInsets();
   const colors = useColors();
   const { user } = useAuth();
@@ -121,7 +122,7 @@ export function Home({ onOpenCart, onNewCart, onSearch, onScan, onProfile }: Hom
                     item === undefined ? (
                       <View key="spacer" style={styles.spacer} />
                     ) : item === 'new' ? (
-                      <NewCartTile key="new" onPress={onNewCart} />
+                      <AddCartTile key="new" onPress={onAddCart} />
                     ) : (
                       <CartTile
                         key={item.id}

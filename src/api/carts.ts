@@ -3,7 +3,7 @@ import { queryOptions, useMutation, useQueries, useQuery, useQueryClient } from 
 import { useAuth, type AuthedRequest } from '@/auth/auth-provider';
 import { withFavorite } from '@/lib/cart';
 
-import type { CartDetail, CartItemUnit, CartListResponse } from './types';
+import type { CartDetail, CartInvite, CartItemUnit, CartListResponse } from './types';
 
 /** Query keys for carts. Invalidate `cartKeys.all` to refresh everything cart-related. */
 export const cartKeys = {
@@ -148,6 +148,33 @@ export function useFavoriteCart() {
         queryClient.invalidateQueries({ queryKey: cartKeys.list(), exact: true }),
         queryClient.invalidateQueries({ queryKey: cartKeys.detail(cartId), exact: true }),
       ]),
+  });
+}
+
+/**
+ * Creates an invite to a cart (`POST /carts/:id/invites`). Any member can.
+ * The backend only keeps the code's hash, so each share creates a new one.
+ */
+export function useCreateInvite() {
+  const { authedRequest } = useAuth();
+  return useMutation({
+    mutationFn: (cartId: string) => authedRequest<CartInvite>(`/carts/${cartId}/invites`, { method: 'POST' }),
+  });
+}
+
+/**
+ * Joins a cart with an invite code (`POST /carts/join`). Joining a cart you're
+ * already in returns it too. An invalid, expired or revoked code is a 404.
+ */
+export function useJoinCart() {
+  const { authedRequest } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (code: string) => authedRequest<CartDetail>('/carts/join', { method: 'POST', body: { code } }),
+    onSuccess: (cart) => {
+      queryClient.setQueryData(cartKeys.detail(cart.id), cart);
+      return queryClient.invalidateQueries({ queryKey: cartKeys.list() });
+    },
   });
 }
 

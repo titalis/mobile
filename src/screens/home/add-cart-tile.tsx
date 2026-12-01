@@ -6,14 +6,15 @@ import { radius, spacing, useColors } from '@/theme';
 
 import { CART_TILE_MIN_HEIGHT } from './cart-tile';
 
-/** Dashed "New cart" tile at the end of the carts grid. */
-export function NewCartTile({ onPress }: { onPress?: () => void }) {
+/** Dashed "Add cart" tile at the end of the carts grid: opens "Add a cart" (create or join). */
+export function AddCartTile({ onPress }: { onPress?: () => void }) {
   const colors = useColors();
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="New cart"
+      accessibilityLabel="Add cart"
+      accessibilityHint="Create a cart or join one"
       onPress={onPress}
       style={({ pressed }) => [
         styles.tile,
@@ -24,9 +25,14 @@ export function NewCartTile({ onPress }: { onPress?: () => void }) {
       <View style={[styles.icon, { backgroundColor: colors.secondaryContainer }]}>
         <PlusIcon color={colors.onSecondaryContainer} />
       </View>
-      <ThemedText variant="labelLarge" color="primary">
-        New cart
-      </ThemedText>
+      <View style={styles.labels}>
+        <ThemedText variant="labelLarge" color="primary">
+          Add cart
+        </ThemedText>
+        <ThemedText variant="bodySmall" color="onSurfaceVariant">
+          New or join
+        </ThemedText>
+      </View>
     </Pressable>
   );
 }
@@ -41,6 +47,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
+  },
+  labels: {
+    alignItems: 'center',
   },
   icon: {
     width: 48,

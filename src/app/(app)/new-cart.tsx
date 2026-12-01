@@ -74,6 +74,8 @@ export default function NewCartSheet() {
 
       <Pressable
         accessibilityRole="button"
+        // Explicit, so Android doesn't announce the busy state in place of the label.
+        accessibilityLabel="Create cart"
         accessibilityState={{ disabled: !canSubmit, busy: createCart.isPending }}
         disabled={!canSubmit}
         onPress={submit}
