@@ -9,4 +9,6 @@ export const config = {
     webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || undefined,
     iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID || undefined,
   },
+  /** False when the build leaves out Sign in with Apple (see app.config.ts). */
+  appleSignIn: process.env.EXPO_PUBLIC_APPLE_SIGN_IN !== 'false',
 } as const;

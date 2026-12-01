@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { useAuth } from '@/auth/auth-provider';
 import { GoogleSignInError } from '@/auth/google';
+import { config } from '@/config';
 import { ApiError } from '@/lib/api';
 import { Welcome } from '@/screens/welcome';
 
@@ -34,5 +35,12 @@ export default function SignInRoute() {
     }
   };
 
-  return <Welcome onContinueWithGoogle={continueWithGoogle} googlePending={pending} error={error} />;
+  return (
+    <Welcome
+      onContinueWithGoogle={continueWithGoogle}
+      googlePending={pending}
+      error={error}
+      showApple={config.appleSignIn}
+    />
+  );
 }
