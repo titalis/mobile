@@ -78,6 +78,10 @@ approval for that action only. Never merge PRs; the user does.
   Don't add steps or explore beyond them. If a step fails or can't be done
   as written, stop and report it instead of improvising.
 - Report each step as pass or fail, with its screenshot.
+- On Android, use the `run-pr-test-steps` skill
+  ([.claude/skills/run-pr-test-steps/](.claude/skills/run-pr-test-steps/SKILL.md)).
+  It translates the steps into Android CLI actions, reports each step, and
+  posts the report with screenshot thumbnails as a comment on the PR.
 
 ## Project conventions
 
