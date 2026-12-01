@@ -118,20 +118,22 @@ export function Home({ onOpenCart, onAddCart, onSearch, onScan, onProfile }: Hom
             <View style={styles.grid}>
               {rowsOfTwo(gridItems).map(([left, right]) => (
                 <View key={left === 'new' ? 'new' : left.id} style={styles.row}>
-                  {[left, right].map((item, index) =>
-                    item === undefined ? (
-                      <View key="spacer" style={styles.spacer} />
-                    ) : item === 'new' ? (
-                      <AddCartTile key="new" onPress={onAddCart} />
-                    ) : (
-                      <CartTile
-                        key={item.id}
-                        cart={item}
-                        color={colorsById[item.id]}
-                        onPress={onOpenCart ? () => onOpenCart(item.id) : undefined}
-                      />
-                    ),
-                  )}
+                  {[left, right].map((item) => (
+                    // Equal-width cells. The tiles can't share the row directly: Yoga never
+                    // sizes an item below its padding, so a padded cart tile next to the
+                    // unpadded "Add cart" tile came out wider.
+                    <View key={item === undefined ? 'spacer' : item === 'new' ? 'new' : item.id} style={styles.cell}>
+                      {item === undefined ? null : item === 'new' ? (
+                        <AddCartTile onPress={onAddCart} />
+                      ) : (
+                        <CartTile
+                          cart={item}
+                          color={colorsById[item.id]}
+                          onPress={onOpenCart ? () => onOpenCart(item.id) : undefined}
+                        />
+                      )}
+                    </View>
+                  ))}
                 </View>
               ))}
             </View>
@@ -237,7 +239,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.md,
   },
-  spacer: {
+  cell: {
     flex: 1,
   },
   skeleton: {
