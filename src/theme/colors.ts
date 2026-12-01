@@ -54,6 +54,13 @@ export type ColorScheme = {
   shadow: string;
   /** Behind bottom sheets and dialogs. */
   scrim: string;
+  /**
+   * The red layer under a cart item being swiped to delete ("Cart · swipe to delete"), and its
+   * darker shade once letting go would delete. The same in both modes, like the board.
+   */
+  swipeDelete: string;
+  swipeDeleteArmed: string;
+  onSwipeDelete: string;
 
   // App patterns (canvas → "App patterns")
   /** White card: search bar, product cards, result rows, sheets. Pair with `shadows.card`. */
@@ -117,6 +124,9 @@ export const lightColors: ColorScheme = {
 
   shadow: '#000000',
   scrim: 'rgba(24, 29, 19, 0.40)',
+  swipeDelete: '#B72220', // E40
+  swipeDeleteArmed: '#93000F', // E30
+  onSwipeDelete: '#FFFFFF',
 
   card: '#FFFFFF',
   feature: '#003907', // P20
@@ -172,6 +182,9 @@ export const darkColors: ColorScheme = {
 
   shadow: '#000000',
   scrim: 'rgba(0, 0, 0, 0.60)', // not on the canvas: darker so sheets separate from a dark screen
+  swipeDelete: '#B72220', // E40, same as light
+  swipeDeleteArmed: '#93000F', // E30
+  onSwipeDelete: '#FFFFFF',
 
   // Not on the canvas (Light only). Dark choices are ours:
   card: '#1F201C', // surfaceContainer: shadows don't show on dark, so cards step up in tone

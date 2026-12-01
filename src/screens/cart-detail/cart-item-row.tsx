@@ -17,6 +17,8 @@ type CartItemRowProps = {
   first: boolean;
   /** Opens the product detail. */
   onPress?: () => void;
+  /** Screen readers can't swipe: "Delete {name}" is offered as an accessibility action instead. */
+  onDelete?: () => void;
 };
 
 export const CART_ITEM_ROW_MIN_HEIGHT = 72;
@@ -26,7 +28,7 @@ const THUMB = 48;
  * One product in the cart: photo, name, who added it and its unit price, and
  * on the right the line total and quantity. Source: "Cart detail" board.
  */
-export function CartItemRow({ item, store, myUserId, first, onPress }: CartItemRowProps) {
+export function CartItemRow({ item, store, myUserId, first, onPress, onDelete }: CartItemRowProps) {
   const colors = useColors();
   const offer = offerAt(item, store);
   const perKg = item.unit === 'kg';
@@ -53,6 +55,10 @@ export function CartItemRow({ item, store, myUserId, first, onPress }: CartItemR
       accessibilityRole="button"
       accessibilityHint="Shows its prices by store"
       accessibilityLabel={`${item.name}, ${quantity}, ${lineTotal === '—' ? 'no price' : lineTotal}. ${meta}`}
+      accessibilityActions={onDelete ? [{ name: 'delete', label: `Delete ${item.name}` }] : undefined}
+      onAccessibilityAction={(event) => {
+        if (event.nativeEvent.actionName === 'delete') onDelete?.();
+      }}
     >
       {item.imageUrl ? (
         <Image
