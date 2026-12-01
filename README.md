@@ -134,7 +134,7 @@ src/
 ├── screens/              # Screen bodies that routes render, one folder each
 │   └── welcome/ home/ search/ add-cart/ scanner/ cart-detail/ product-detail/
 ├── api/                  # TanStack Query hooks, query keys and backend DTOs
-├── components/           # Shared UI: ThemedText, icons, shimmer, animations, cart picker
+├── components/           # Shared UI: ThemedText, icons, shimmer, animations, cart picker, add-to-cart sheet, menu, dialog, snackbar
 ├── auth/                 # Session provider, Google Sign-In, secure storage
 ├── lib/                  # Backend client, query client, formatting, helpers
 ├── theme/                # Design tokens
