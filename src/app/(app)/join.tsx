@@ -12,8 +12,12 @@ export default function JoinRoute() {
     <JoinCart
       initialCode={code}
       onBack={() => router.replace('/add-cart')}
-      // The joined cart shows up on Home.
-      onJoined={() => router.back()}
+      // Close the sheet, then open the cart. Also when you were already in it,
+      // so joining never looks like nothing happened.
+      onJoined={(cart) => {
+        router.back();
+        router.push({ pathname: '/cart/[id]', params: { id: cart.id } });
+      }}
     />
   );
 }

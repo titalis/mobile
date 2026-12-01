@@ -28,6 +28,7 @@ flowchart TD
   addCart -. "Create a cart (replace)" .-> newCart["<b>/new-cart</b><br/>New cart<br/><i>form sheet</i>"]
   addCart -. "Join a cart (replace)" .-> join["<b>/join</b><br/>Join a cart · invite code<br/><i>form sheet</i>"]
   join -. "Back (replace)" .-> addCart
+  join -- "joined (closes the sheet)" --> cartDetail
 
   classDef layout fill:#EDEEEB,stroke:#72796C,color:#1B1C18
   classDef screen fill:#FFFFFF,stroke:#1C6D23,color:#1B1C18
@@ -50,7 +51,7 @@ either `sign-in` or `(app)`, never both.
 | `/new-cart` | `src/app/(app)/new-cart.tsx` | Form sheet, fits content, grabber | None | "Add a cart" sheet → "Create a cart" (replaces it) |
 | `/add-cart` | `src/app/(app)/add-cart.tsx` | Form sheet, fits content, grabber | None | Home "Add cart" tile; "Back" in the join sheet (replaces it) |
 | `/join` | `src/app/(app)/join.tsx` | Form sheet, fits content, grabber | `code?`: fills the field. Invite links use this path (see README, "Sharing a cart") | "Add a cart" sheet → "Join a cart" (replaces it) |
-| `/cart/[id]` | `src/app/(app)/cart/[id].tsx` | Stack, no header | `id`: the cart | Home cart cards ("Up next" and the grid) |
+| `/cart/[id]` | `src/app/(app)/cart/[id].tsx` | Stack, no header | `id`: the cart | Home cart cards ("Up next" and the grid); joining a cart (the join sheet closes first) |
 | `/scanner` | `src/app/(app)/scanner.tsx` | Full-screen modal, slides up | `cartId?`: cart to scan into (default: the "Up next" cart) | Home "Scan" button; cart detail "Scan" button (with `cartId`) |
 | `/product/[id]` | `src/app/(app)/product/[id].tsx` | Stack, no header | `id`: the product; `cartId?`: the cart its bottom bar acts on. The list leaves the product in `rememberProduct` (`src/lib/product-summary.ts`) before opening it | Search result photo or name; cart detail item row (with `cartId`); scanner's scanned product (with `cartId`) |
 
@@ -69,10 +70,10 @@ assigning the nodes your PR touches:
 
 Color new edges too. Edges are numbered from 0 in the order they're written
 in the diagram, so count to yours and add a `linkStyle` line. The graph above
-has edges 0–14, so the first edge a PR appends is 15:
+has edges 0–15, so the first edge a PR appends is 16:
 
 ```text
-  linkStyle 15 stroke:#1C6D23,stroke-width:3px
+  linkStyle 16 stroke:#1C6D23,stroke-width:3px
 ```
 
 Put a legend line under the diagram in the PR, e.g. "🟩 added · 🟧 changed ·

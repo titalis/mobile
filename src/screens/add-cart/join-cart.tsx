@@ -96,6 +96,8 @@ export function JoinCart({ initialCode, onBack, onJoined }: JoinCartProps) {
 
       <Pressable
         accessibilityRole="button"
+        // Explicit, so Android doesn't announce the busy state in place of the label.
+        accessibilityLabel="Join cart"
         accessibilityState={{ disabled: !canSubmit, busy: join.isPending }}
         disabled={!canSubmit}
         onPress={submit}
