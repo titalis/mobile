@@ -178,6 +178,27 @@ export function useJoinCart() {
   });
 }
 
+/**
+ * Deletes a cart for everyone in it (`DELETE /carts/:id`). Owner only.
+ * On success the cart leaves the cache right away, so Home never shows it
+ * and its screen doesn't refetch a 404 on the way out.
+ */
+export function useDeleteCart() {
+  const { authedRequest } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (cartId: string) => authedRequest<void>(`/carts/${cartId}`, { method: 'DELETE' }),
+    onSuccess: (_data, cartId) => {
+      queryClient.setQueryData<CartListResponse>(cartKeys.list(), (list) =>
+        list ? { carts: list.carts.filter((cart) => cart.id !== cartId) } : list,
+      );
+      queryClient.removeQueries({ queryKey: cartKeys.detail(cartId), exact: true });
+      // Its favorite and Home order may have changed.
+      return queryClient.invalidateQueries({ queryKey: cartKeys.list(), exact: true });
+    },
+  });
+}
+
 /** A cart that already holds a product, and how much of it. */
 export type ProductInCart = { cartId: string; cartName: string; quantity: number; unit: CartItemUnit };
 

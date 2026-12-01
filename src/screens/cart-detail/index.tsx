@@ -3,18 +3,21 @@ import { useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useCart, useCarts, useCreateInvite, useFavoriteCart } from '@/api/carts';
+import { useCart, useCarts, useCreateInvite, useDeleteCart, useFavoriteCart } from '@/api/carts';
 import { useAuth } from '@/auth/auth-provider';
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { PersonAddIcon, TrashIcon } from '@/components/icons';
+import { Menu, MenuItem, MenuSeparator } from '@/components/menu';
 import { ScanFab } from '@/components/scan-fab';
 import { Shimmer } from '@/components/shimmer';
 import { ThemedText } from '@/components/themed-text';
 import type { CartItem } from '@/api/types';
 import { ApiError } from '@/lib/api';
-import { preferredStore } from '@/lib/cart';
+import { deleteCartMessage, preferredStore } from '@/lib/cart';
 import { inviteMessage } from '@/lib/invite';
 import { radius, sizes, spacing, tabularNums, useColors } from '@/theme';
 
-import { CartHeader } from './cart-header';
+import { CartHeader, HEADER_MENU_OFFSET } from './cart-header';
 import { CART_ITEM_ROW_MIN_HEIGHT, CartItemRow } from './cart-item-row';
 
 type CartDetailProps = {
@@ -24,6 +27,8 @@ type CartDetailProps = {
   onScan: () => void;
   /** Tapping an item: opens its product detail. */
   onOpenProduct?: (item: CartItem) => void;
+  /** The cart was deleted: leave its screen. */
+  onDeleted: () => void;
 };
 
 function errorMessage(error: unknown) {
@@ -32,7 +37,7 @@ function errorMessage(error: unknown) {
 }
 
 /** One cart: who's in it, its estimated total and its products. Source: "Cart detail" board. */
-export function CartDetail({ cartId, onBack, onScan, onOpenProduct }: CartDetailProps) {
+export function CartDetail({ cartId, onBack, onScan, onOpenProduct, onDeleted }: CartDetailProps) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
@@ -54,6 +59,23 @@ export function CartDetail({ cartId, onBack, onScan, onOpenProduct }: CartDetail
       onSuccess: ({ code }) => {
         // Closing the share sheet without sending is fine: the unused invite just expires.
         Share.share({ message: inviteMessage(detail.name, code) }).catch(() => {});
+      },
+    });
+  };
+
+  // "More options" menu and the delete confirmation. Only one shows at a time.
+  const [overlay, setOverlay] = useState<'menu' | 'delete' | null>(null);
+  const deleteCart = useDeleteCart();
+  const askDelete = () => {
+    deleteCart.reset();
+    setOverlay('delete');
+  };
+  const confirmDelete = () => {
+    if (deleteCart.isPending) return;
+    deleteCart.mutate(cartId, {
+      onSuccess: () => {
+        setOverlay(null);
+        onDeleted();
       },
     });
   };
@@ -124,7 +146,41 @@ export function CartDetail({ cartId, onBack, onScan, onOpenProduct }: CartDetail
         onToggleFavorite={gone ? undefined : toggleFavorite}
         onShare={gone ? undefined : share}
         sharing={invite.isPending}
+        onMoreOptions={gone ? undefined : () => setOverlay('menu')}
       />
+
+      <Menu
+        visible={overlay === 'menu'}
+        onClose={() => setOverlay(null)}
+        label="Cart options"
+        top={insets.top + HEADER_MENU_OFFSET.top}
+        right={HEADER_MENU_OFFSET.right}
+      >
+        <MenuItem
+          label="Share cart"
+          icon={(color) => <PersonAddIcon size={22} color={color} />}
+          onPress={() => {
+            setOverlay(null);
+            share();
+          }}
+        />
+        <MenuSeparator />
+        <MenuItem label="Delete cart" destructive icon={(color) => <TrashIcon size={22} color={color} />} onPress={askDelete} />
+      </Menu>
+
+      {detail ? (
+        <ConfirmDialog
+          visible={overlay === 'delete'}
+          icon={(color) => <TrashIcon size={22} color={color} />}
+          title={`Delete ${detail.name}?`}
+          message={deleteCartMessage(detail, user?.id)}
+          confirmLabel="Delete"
+          onConfirm={confirmDelete}
+          onCancel={() => setOverlay(null)}
+          pending={deleteCart.isPending}
+          error={deleteCart.isError ? 'Couldn’t delete the cart. Try again.' : null}
+        />
+      ) : null}
 
       <ScrollView
         contentContainerStyle={[

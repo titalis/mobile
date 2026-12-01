@@ -29,6 +29,7 @@ flowchart TD
   addCart -. "Join a cart (replace)" .-> join["<b>/join</b><br/>Join a cart · invite code<br/><i>form sheet</i>"]
   join -. "Back (replace)" .-> addCart
   join -- "joined (closes the sheet)" --> cartDetail
+  cartDetail -. "Delete cart (dismissTo)" .-> home
 
   classDef layout fill:#EDEEEB,stroke:#72796C,color:#1B1C18
   classDef screen fill:#FFFFFF,stroke:#1C6D23,color:#1B1C18
@@ -37,7 +38,8 @@ flowchart TD
 ```
 
 Solid arrows are `router.push` (back returns to the previous screen); dotted
-arrows are `router.replace` (the current screen is swapped out). Signing in
+arrows are `router.replace` (the current screen is swapped out) or
+`router.dismissTo` (screens are closed back to that one). Signing in
 or out swaps the whole tree: `Stack.Protected` guards in the root layout show
 either `sign-in` or `(app)`, never both.
 
@@ -70,10 +72,10 @@ assigning the nodes your PR touches:
 
 Color new edges too. Edges are numbered from 0 in the order they're written
 in the diagram, so count to yours and add a `linkStyle` line. The graph above
-has edges 0–15, so the first edge a PR appends is 16:
+has edges 0–16, so the first edge a PR appends is 17:
 
 ```text
-  linkStyle 16 stroke:#1C6D23,stroke-width:3px
+  linkStyle 17 stroke:#1C6D23,stroke-width:3px
 ```
 
 Put a legend line under the diagram in the PR, e.g. "🟩 added · 🟧 changed ·
