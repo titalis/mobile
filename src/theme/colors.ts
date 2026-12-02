@@ -61,6 +61,8 @@ export type ColorScheme = {
   swipeDelete: string;
   swipeDeleteArmed: string;
   onSwipeDelete: string;
+  /** The sparkle "Ask the assistant" button in Home's search bar. Its icon is `primary`. */
+  assistantButton: string;
 
   // App patterns (canvas → "App patterns")
   /** White card: search bar, product cards, result rows, sheets. Pair with `shadows.card`. */
@@ -127,6 +129,7 @@ export const lightColors: ColorScheme = {
   swipeDelete: '#B72220', // E40
   swipeDeleteArmed: '#93000F', // E30
   onSwipeDelete: '#FFFFFF',
+  assistantButton: '#E3F5E0',
 
   card: '#FFFFFF',
   feature: '#003907', // P20
@@ -185,6 +188,7 @@ export const darkColors: ColorScheme = {
   swipeDelete: '#B72220', // E40, same as light
   swipeDeleteArmed: '#93000F', // E30
   onSwipeDelete: '#FFFFFF',
+  assistantButton: '#005310', // not on the canvas: primaryContainer, so the light icon stands out
 
   // Not on the canvas (Light only). Dark choices are ours:
   card: '#1F201C', // surfaceContainer: shadows don't show on dark, so cards step up in tone

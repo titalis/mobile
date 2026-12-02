@@ -23,6 +23,7 @@ This is the iOS and Android app, built with [Expo](https://expo.dev) and React N
   ```
 - **iOS:** Xcode on a Mac
 - The [backend](https://github.com/titalis/backend) running locally, on `http://localhost:3000` by default
+  - The voice assistant calls the backend's `POST /chat`, which needs `AI_GATEWAY_API_KEY` set on the backend. Without it, the assistant says it couldn't get an answer.
 
 ### 1. Install
 
@@ -130,9 +131,9 @@ src/
 ├── app/                  # Routes only (Expo Router). Every file is a screen
 │   ├── _layout.tsx       #   Root: fonts, splash, providers, route guards
 │   ├── sign-in.tsx       #   Welcome / sign-in
-│   └── (app)/            #   Signed-in screens: Home, search, add/new/join cart, scanner, cart, product
+│   └── (app)/            #   Signed-in screens: Home, search, add/new/join cart, scanner, cart, product, assistant
 ├── screens/              # Screen bodies that routes render, one folder each
-│   └── welcome/ home/ search/ add-cart/ scanner/ cart-detail/ product-detail/
+│   └── welcome/ home/ search/ add-cart/ scanner/ cart-detail/ product-detail/ assistant/
 ├── api/                  # TanStack Query hooks, query keys and backend DTOs
 ├── components/           # Shared UI: ThemedText, icons, shimmer, animations, cart picker, add-to-cart sheet, menu, dialog, snackbar
 ├── auth/                 # Session provider, Google Sign-In, secure storage
