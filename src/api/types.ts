@@ -196,3 +196,15 @@ export type ProductSearchResponse = {
   offset: number;
   results: ProductSearchResult[];
 };
+
+// ── Assistant ────────────────────────────────────────────────────────────────
+
+/** One earlier turn of a `POST /chat` conversation. */
+export type ChatTurn = { role: 'user' | 'assistant'; content: string };
+
+/** `POST /chat`: the assistant's text reply. */
+export type ChatResponse = {
+  reply: string;
+  toolCalls: { toolName: string; input: unknown }[];
+  model: string;
+};

@@ -33,6 +33,7 @@ export default function HomeRoute() {
       onSearch={() => router.push('/search')}
       onScan={() => router.push('/scanner')}
       onProfile={openProfile}
+      onAssistant={() => router.push('/assistant')}
     />
   );
 }

@@ -47,6 +47,13 @@
           "recordAudioAndroid": false,
           "enableBackgroundPlayback": false
         }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Titalis uses the microphone so you can talk to the assistant.",
+          "speechRecognitionPermission": "Titalis turns what you say to the assistant into text."
+        }
       ]
     ],
     "scheme": "titalis",

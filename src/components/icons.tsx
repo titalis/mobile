@@ -187,3 +187,41 @@ export function TrashIcon({ size = 24, color, strokeWidth = 2 }: IconProps) {
     </Svg>
   );
 }
+
+/** Two sparkles: the assistant. */
+export function SparkleIcon({ size = 24, color }: Omit<IconProps, 'strokeWidth'>) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
+      <Path d="M11 2.5l1.9 6.1 6.1 1.9-6.1 1.9L11 18.5l-1.9-6.1L3 10.5l6.1-1.9z" />
+      <Path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" />
+    </Svg>
+  );
+}
+
+/** One four-point sparkle: the assistant's avatar in its answers. */
+export function SparkleSmallIcon({ size = 24, color }: Omit<IconProps, 'strokeWidth'>) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
+      <Path d="M12 2.5l2 6.5 6.5 2-6.5 2-2 6.5-2-6.5-6.5-2 6.5-2z" />
+    </Svg>
+  );
+}
+
+/** Microphone. */
+export function MicIcon({ size = 24, color, strokeWidth = 2 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      <Rect x={9} y={3} width={6} height={11} rx={3} />
+      <Path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+    </Svg>
+  );
+}
+
+/** Rounded square: stop. */
+export function StopIcon({ size = 24, color }: Omit<IconProps, 'strokeWidth'>) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
+      <Rect x={6} y={6} width={12} height={12} rx={3} />
+    </Svg>
+  );
+}

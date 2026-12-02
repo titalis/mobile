@@ -23,6 +23,8 @@ type HomeProps = {
   onSearch?: () => void;
   onScan?: () => void;
   onProfile?: () => void;
+  /** The sparkle button in the search bar. */
+  onAssistant?: () => void;
 };
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -42,7 +44,7 @@ function rowsOfTwo<T>(items: T[]): [T, T | undefined][] {
 }
 
 /** Home: a summary of the user's carts. Source: "Home · carts summary" artboard. */
-export function Home({ onOpenCart, onAddCart, onSearch, onScan, onProfile }: HomeProps) {
+export function Home({ onOpenCart, onAddCart, onSearch, onScan, onProfile, onAssistant }: HomeProps) {
   const insets = useSafeAreaInsets();
   const colors = useColors();
   const { user } = useAuth();
@@ -71,7 +73,12 @@ export function Home({ onOpenCart, onAddCart, onSearch, onScan, onProfile }: Hom
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <View style={[styles.searchArea, { paddingTop: insets.top + spacing.md }]}>
-        <SearchBar userName={user?.name ?? null} onSearchPress={onSearch} onProfilePress={onProfile} />
+        <SearchBar
+          userName={user?.name ?? null}
+          onSearchPress={onSearch}
+          onProfilePress={onProfile}
+          onAssistantPress={onAssistant}
+        />
       </View>
 
       <ScrollView

@@ -31,6 +31,16 @@ export default function AppLayout() {
           contentStyle: { backgroundColor: '#14170F' },
         }}
       />
+      {/* Full screen, fixed dark green like the board, in light and dark mode. */}
+      <Stack.Screen
+        name="assistant"
+        options={{
+          headerShown: false,
+          presentation: 'fullScreenModal',
+          animation: 'fade',
+          contentStyle: { backgroundColor: '#003907' },
+        }}
+      />
       <Stack.Screen name="new-cart" options={sheet} />
       <Stack.Screen name="add-cart" options={sheet} />
       <Stack.Screen name="join" options={sheet} />

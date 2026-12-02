@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { SearchIcon } from '@/components/icons';
+import { SearchIcon, SparkleIcon } from '@/components/icons';
 import { ThemedText } from '@/components/themed-text';
 import { initialOf } from '@/lib/cart';
 import { fonts, radius, shadows, sizes, spacing, useColors } from '@/theme';
@@ -9,10 +9,12 @@ type SearchBarProps = {
   userName: string | null;
   onSearchPress?: () => void;
   onProfilePress?: () => void;
+  /** The sparkle button: opens the voice assistant. */
+  onAssistantPress?: () => void;
 };
 
 /** The pill at the top of Home: opens search, plus the user's avatar. */
-export function SearchBar({ userName, onSearchPress, onProfilePress }: SearchBarProps) {
+export function SearchBar({ userName, onSearchPress, onProfilePress, onAssistantPress }: SearchBarProps) {
   const colors = useColors();
 
   return (
@@ -28,6 +30,18 @@ export function SearchBar({ userName, onSearchPress, onProfilePress }: SearchBar
           Search products
         </ThemedText>
       </Pressable>
+
+      {onAssistantPress ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Ask the assistant"
+          onPress={onAssistantPress}
+          hitSlop={4}
+          style={({ pressed }) => [styles.assistant, { backgroundColor: colors.assistantButton }, pressed && styles.pressed]}
+        >
+          <SparkleIcon size={22} color={colors.primary} />
+        </Pressable>
+      ) : null}
 
       <Pressable
         accessibilityRole="button"
@@ -59,6 +73,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     paddingHorizontal: spacing.md,
+  },
+  assistant: {
+    width: 40,
+    height: 40,
+    marginRight: spacing.xs,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   avatar: {
     width: 32,
