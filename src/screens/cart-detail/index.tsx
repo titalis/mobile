@@ -1,14 +1,16 @@
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useCart, useCarts, useCreateInvite, useDeleteCart, useFavoriteCart } from '@/api/carts';
+import { useCart, useCartItemActions, useCarts, useCreateInvite, useDeleteCart, useFavoriteCart, useRemoveCartItem } from '@/api/carts';
 import { useAuth } from '@/auth/auth-provider';
 import { ConfirmDialog } from '@/components/confirm-dialog';
-import { PersonAddIcon, TrashIcon } from '@/components/icons';
+import { ArrowLeftIcon, PersonAddIcon, TrashIcon } from '@/components/icons';
 import { Menu, MenuItem, MenuSeparator } from '@/components/menu';
 import { ScanFab } from '@/components/scan-fab';
+import { Snackbar } from '@/components/snackbar';
 import { Shimmer } from '@/components/shimmer';
 import { ThemedText } from '@/components/themed-text';
 import type { CartItem } from '@/api/types';
@@ -20,6 +22,7 @@ import { radius, sizes, spacing, tabularNums, useColors } from '@/theme';
 import { AddItemField } from './add-item-field';
 import { CartHeader, HEADER_MENU_OFFSET } from './cart-header';
 import { CART_ITEM_ROW_MIN_HEIGHT, CartItemRow } from './cart-item-row';
+import { ROW_LAYOUT, SwipeToDelete } from './swipe-to-delete';
 
 type CartDetailProps = {
   cartId: string;
@@ -83,6 +86,22 @@ export function CartDetail({ cartId, onBack, onScan, onOpenProduct, onDeleted, o
     });
   };
 
+  // Swipe to delete: the item leaves right away; "Undo" adds it back with its quantity.
+  const removeItem = useRemoveCartItem();
+  const itemActions = useCartItemActions();
+  const [removed, setRemoved] = useState<{ message: string; undo?: () => void } | null>(null);
+  const hideRemoved = useCallback(() => setRemoved(null), []);
+  const deleteItem = (item: CartItem) => {
+    setRemoved({
+      message: `${item.name} removed`,
+      undo: () => itemActions.add.mutate({ cartId, productId: item.productId, quantity: item.quantity }),
+    });
+    removeItem.mutate(
+      { cartId, productId: item.productId },
+      { onError: () => setRemoved({ message: `Couldn’t remove ${item.name}. Try again.` }) },
+    );
+  };
+
   // Only the pull gesture shows the spinner, not background refetches.
   const [pulling, setPulling] = useState(false);
   const refresh = async () => {
@@ -124,15 +143,31 @@ export function CartDetail({ cartId, onBack, onScan, onOpenProduct, onDeleted, o
         </View>
         <View style={[styles.list, { backgroundColor: colors.card }]}>
           {detail.items.map((item, index) => (
-            <CartItemRow
+            // The divider stays on the wrapper, so it doesn't slide with the row. `layout` closes
+            // the gap a deleted row leaves.
+            <Animated.View
               key={item.productId}
-              item={item}
-              store={store}
-              myUserId={user?.id}
-              first={index === 0}
-              onPress={onOpenProduct ? () => onOpenProduct(item) : undefined}
-            />
+              layout={ROW_LAYOUT}
+              style={index > 0 && { borderTopWidth: 1, borderTopColor: colors.surfaceContainer }}
+            >
+              <SwipeToDelete onDelete={() => deleteItem(item)}>
+                <CartItemRow
+                  item={item}
+                  store={store}
+                  myUserId={user?.id}
+                  first
+                  onPress={onOpenProduct ? () => onOpenProduct(item) : undefined}
+                  onDelete={() => deleteItem(item)}
+                />
+              </SwipeToDelete>
+            </Animated.View>
           ))}
+        </View>
+        <View style={styles.hint}>
+          <ArrowLeftIcon size={16} color={colors.outline} />
+          <ThemedText variant="bodyMedium" style={{ color: colors.outline }}>
+            Swipe an item left to remove it
+          </ThemedText>
         </View>
       </View>
     );
@@ -235,6 +270,16 @@ export function CartDetail({ cartId, onBack, onScan, onOpenProduct, onDeleted, o
         {body}
       </ScrollView>
 
+      <Snackbar
+        message={removed?.message ?? null}
+        actionLabel={removed?.undo ? 'Undo' : undefined}
+        onAction={removed?.undo}
+        onHide={hideRemoved}
+        duration={3500}
+        // Above the Scan button.
+        bottom={fabBottom + sizes.fabExtended + spacing.md}
+      />
+
       {!gone ? <ScanFab bottom={fabBottom} onPress={onScan} /> : null}
     </View>
   );
@@ -303,6 +348,13 @@ const styles = StyleSheet.create({
   },
   section: {
     gap: spacing.sm,
+  },
+  hint: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    marginTop: spacing.sm,
   },
   sectionHeader: {
     flexDirection: 'row',

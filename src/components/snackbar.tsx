@@ -13,10 +13,12 @@ type SnackbarProps = {
   onHide: () => void;
   /** Milliseconds before it hides itself. */
   duration?: number;
+  /** Distance from the bottom of the screen, e.g. to clear a floating button. Defaults to the safe area + 16. */
+  bottom?: number;
 };
 
 /** A short message at the bottom of the screen, with an optional action like "Undo". */
-export function Snackbar({ message, actionLabel, onAction, onHide, duration = 4000 }: SnackbarProps) {
+export function Snackbar({ message, actionLabel, onAction, onHide, duration = 4000, bottom }: SnackbarProps) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
 
@@ -34,7 +36,7 @@ export function Snackbar({ message, actionLabel, onAction, onHide, duration = 40
       accessibilityLiveRegion="polite"
       style={[
         styles.bar,
-        { backgroundColor: colors.inverseSurface, bottom: insets.bottom + spacing.lg, boxShadow: shadows.level3 },
+        { backgroundColor: colors.inverseSurface, bottom: bottom ?? insets.bottom + spacing.lg, boxShadow: shadows.level3 },
       ]}
     >
       <ThemedText variant="bodyMedium" style={[styles.text, { color: colors.inverseOnSurface }]}>

@@ -152,6 +152,41 @@ export function useFavoriteCart() {
 }
 
 /**
+ * Removes an item right away (`DELETE /carts/:id/items/:productId`): the cart drops it before the
+ * backend answers, and gets it back if the call fails. Used by swipe to delete.
+ */
+export function useRemoveCartItem() {
+  const { authedRequest } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ cartId, productId }: { cartId: string; productId: string }) =>
+      authedRequest<CartDetail>(`/carts/${cartId}/items/${encodeURIComponent(productId)}`, { method: 'DELETE' }),
+    onMutate: async ({ cartId, productId }) => {
+      // So a refetch already on its way can't bring the item back.
+      await queryClient.cancelQueries({ queryKey: cartKeys.detail(cartId), exact: true });
+      const before = queryClient.getQueryData<CartDetail>(cartKeys.detail(cartId));
+      if (before) {
+        const items = before.items.filter((item) => item.productId !== productId);
+        queryClient.setQueryData<CartDetail>(cartKeys.detail(cartId), {
+          ...before,
+          items,
+          itemCount: items.length,
+        });
+      }
+      return { before };
+    },
+    onError: (_error, { cartId }, saved) => {
+      if (saved?.before) queryClient.setQueryData(cartKeys.detail(cartId), saved.before);
+    },
+    onSuccess: (cart) => {
+      // The backend's answer has the new totals.
+      queryClient.setQueryData(cartKeys.detail(cart.id), cart);
+      return queryClient.invalidateQueries({ queryKey: cartKeys.list(), exact: true });
+    },
+  });
+}
+
+/**
  * Creates an invite to a cart (`POST /carts/:id/invites`). Any member can.
  * The backend only keeps the code's hash, so each share creates a new one.
  */

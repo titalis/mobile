@@ -4,6 +4,8 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AuthProvider, useAuth } from '@/auth/auth-provider';
 import { queryClient } from '@/lib/query-client';
@@ -19,9 +21,12 @@ export default function RootLayout() {
 
   return (
     // Queries sit above auth, so signing out can clear every cached response.
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>{fontsReady ? <RootNavigator /> : null}</AuthProvider>
-    </QueryClientProvider>
+    // Gesture Handler needs its root view around the app, or gestures silently do nothing.
+    <GestureHandlerRootView style={styles.root}>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>{fontsReady ? <RootNavigator /> : null}</AuthProvider>
+      </QueryClientProvider>
+    </GestureHandlerRootView>
   );
 }
 
@@ -52,3 +57,9 @@ function RootNavigator() {
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+});
