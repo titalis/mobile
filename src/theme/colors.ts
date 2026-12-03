@@ -61,8 +61,6 @@ export type ColorScheme = {
   swipeDelete: string;
   swipeDeleteArmed: string;
   onSwipeDelete: string;
-  /** Tita's button in Home's search bar: Tita's head on the assistant's dark green, in both modes. */
-  assistantButton: string;
 
   // App patterns (canvas → "App patterns")
   /** White card: search bar, product cards, result rows, sheets. Pair with `shadows.card`. */
@@ -129,7 +127,6 @@ export const lightColors: ColorScheme = {
   swipeDelete: '#B72220', // E40
   swipeDeleteArmed: '#93000F', // E30
   onSwipeDelete: '#FFFFFF',
-  assistantButton: '#003907',
 
   card: '#FFFFFF',
   feature: '#003907', // P20
@@ -188,7 +185,6 @@ export const darkColors: ColorScheme = {
   swipeDelete: '#B72220', // E40, same as light
   swipeDeleteArmed: '#93000F', // E30
   onSwipeDelete: '#FFFFFF',
-  assistantButton: '#003907', // same as light: the assistant screen's background
 
   // Not on the canvas (Light only). Dark choices are ours:
   card: '#1F201C', // surfaceContainer: shadows don't show on dark, so cards step up in tone
