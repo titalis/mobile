@@ -28,7 +28,7 @@ import { MicButton } from './mic-button';
 import { ThinkingDots } from './thinking-dots';
 import { Tita, TITA_SIZE as ORB_SIZE, type TitaFace } from './tita';
 import { Transcript } from './transcript';
-import { Waveform, WAVEFORM_BARS, type VolumeSample } from './waveform';
+import { Waveform, type VolumeReading } from './waveform';
 
 /** Spoken requests are recognised in Argentine Spanish, like the catalog and `/chat`. */
 const LANG = 'es-AR';
@@ -101,9 +101,9 @@ export function Assistant({ onClose, onOpenCart, onOpenProduct }: AssistantProps
     stageRef.current = stage;
   }, [stage]);
 
-  /** The volume readings heard so far, newest last: the waveform. Empty until a voice is heard. */
-  const samples = useSharedValue<VolumeSample[]>([]);
-  const sampleCount = useRef(0);
+  /** The latest volume reading, for the waveform, which turns them into bars on the UI thread. */
+  const voice = useSharedValue<VolumeReading>({ level: 0, n: 0 });
+  const readings = useRef(0);
   /** 0 = big orb in the middle, 1 = small orb at the top (answers). */
   const compact = useSharedValue(0);
   const dim = useSharedValue(0);
@@ -124,8 +124,6 @@ export function Assistant({ onClose, onOpenCart, onOpenProduct }: AssistantProps
     setDenied(false);
     transcriptRef.current = '';
     setTranscript('');
-    samples.set([]);
-    sampleCount.current = 0;
     setStage('listening');
     ExpoSpeechRecognitionModule.start({
       lang: LANG,
@@ -187,10 +185,8 @@ export function Assistant({ onClose, onOpenCart, onOpenProduct }: AssistantProps
   useSpeechRecognitionEvent('volumechange', (event) => {
     // −2 to 10; below 0 is inaudible.
     const level = Math.min(1, Math.max(0, event.value) / 10);
-    // No bars until something is heard; after that every reading is a bar, pauses included.
-    if (sampleCount.current === 0 && level < 0.05) return;
-    const n = sampleCount.current++;
-    samples.set((all) => [...all.slice(-(WAVEFORM_BARS - 1)), { level, n }]);
+    readings.current += 1;
+    voice.set({ level, n: readings.current });
   });
   useSpeechRecognitionEvent('error', (event) => {
     if (event.error === 'aborted') return;
@@ -294,7 +290,7 @@ export function Assistant({ onClose, onOpenCart, onOpenProduct }: AssistantProps
               {title}
             </ThemedText>
           </View>
-          {stage === 'listening' ? <Waveform samples={samples} /> : null}
+          {stage === 'listening' ? <Waveform voice={voice} /> : null}
           {stage === 'thinking' ? <ThinkingDots /> : null}
           {(stage === 'listening' || stage === 'thinking') && transcript ? <Transcript text={transcript} /> : null}
           {hint ? (
