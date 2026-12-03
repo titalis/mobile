@@ -18,9 +18,9 @@ export const assistantColors = {
   /** The mic button when it isn't listening. */
   cream: '#F5FFF3',
   onCream: '#003907',
-  /** The assistant's avatar in answers. */
-  avatar: '#D7E7D4',
-  onAvatar: '#1C6D23',
+  /** The assistant's avatar in answers: a translucent green circle with a green sparkle. */
+  avatar: 'rgba(140, 217, 134, 0.2)',
+  onAvatar: '#8CD986',
   /** The orb. */
   orbLight: '#BAF1B3',
   orbMid: '#70BD6C',

@@ -15,11 +15,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import { useChat } from '@/api/assistant';
-import type { ChatTurn } from '@/api/types';
+import type { CartBlock, CartDetail, CartItem, ChatTurn } from '@/api/types';
 import { ArrowLeftIcon, KeyboardIcon, SparkleIcon, SparkleSmallIcon } from '@/components/icons';
 import { ThemedText } from '@/components/themed-text';
+import { historyToSend, MAX_MESSAGE_LENGTH, withExchange } from '@/lib/chat-history';
 import { fonts, radius, sizes, spacing } from '@/theme';
 
+import { CartCard } from './cart-card';
 import { assistantColors as c } from './colors';
 import { MicButton } from './mic-button';
 import { Orb, ORB_SIZE } from './orb';
@@ -56,14 +58,23 @@ type Stage =
   /** Nothing was heard, or the microphone isn't allowed. */
   | 'error';
 
-type Turn = { question: string; reply?: string; failed?: boolean };
+/** What the screen shows for one question. The text sent as `history` is kept separately. */
+type Turn = { question: string; reply?: string; blocks?: CartBlock[]; failed?: boolean };
 
 /**
  * The voice assistant ("Assistant" boards). It listens in Spanish, shows the words as
  * they're recognised, sends the request to `POST /chat` with the earlier turns, and shows
  * the text reply. It never shows or changes a cart.
  */
-export function Assistant({ onClose }: { onClose: () => void }) {
+type AssistantProps = {
+  onClose: () => void;
+  /** "Open cart" at the end of a cart in an answer. */
+  onOpenCart: (cart: CartDetail) => void;
+  /** A product in a cart in an answer. */
+  onOpenProduct: (cart: CartDetail, item: CartItem) => void;
+};
+
+export function Assistant({ onClose, onOpenCart, onOpenProduct }: AssistantProps) {
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
   const chat = useChat();
@@ -72,6 +83,12 @@ export function Assistant({ onClose }: { onClose: () => void }) {
   const [denied, setDenied] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [turns, setTurns] = useState<Turn[]>([]);
+  /**
+   * The conversation as sent to `/chat/v2`: text only, the user's message and the reply for
+   * each successful answer. The server keeps nothing, so follow-ups ("Casa") need it. It
+   * lives only as long as this screen.
+   */
+  const historyRef = useRef<ChatTurn[]>([]);
   // Event handlers read these, so they always see the latest values.
   const stageRef = useRef<Stage>('listening');
   const setStage = (next: Stage) => {
@@ -79,11 +96,9 @@ export function Assistant({ onClose }: { onClose: () => void }) {
     setStageState(next);
   };
   const transcriptRef = useRef('');
-  const turnsRef = useRef(turns);
   useEffect(() => {
     stageRef.current = stage;
-    turnsRef.current = turns;
-  }, [stage, turns]);
+  }, [stage]);
 
   /** The volume readings heard so far, newest last: the waveform. Empty until a voice is heard. */
   const samples = useSharedValue<VolumeSample[]>([]);
@@ -129,21 +144,16 @@ export function Assistant({ onClose }: { onClose: () => void }) {
     }
   };
 
-  const ask = (question: string) => {
+  const ask = (spoken: string) => {
+    const question = spoken.slice(0, MAX_MESSAGE_LENGTH);
     setStage('thinking');
-    const history: ChatTurn[] = turnsRef.current.flatMap((turn) =>
-      turn.reply
-        ? [
-            { role: 'user' as const, content: turn.question },
-            { role: 'assistant' as const, content: turn.reply },
-          ]
-        : [],
-    );
     chat.mutate(
-      { message: question, history },
+      { message: question, history: historyToSend(historyRef.current) },
       {
-        onSuccess: ({ reply }) => {
-          setTurns((all) => [...all, { question, reply }]);
+        onSuccess: ({ reply, blocks }) => {
+          // Only a successful answer joins the history, so a retry never duplicates turns.
+          historyRef.current = withExchange(historyRef.current, question, reply);
+          setTurns((all) => [...all, { question, reply, blocks }]);
           setStage('answer');
         },
         onError: () => {
@@ -288,7 +298,14 @@ export function Assistant({ onClose }: { onClose: () => void }) {
           ) : null}
         </View>
       ) : (
-        <Conversation turns={turns} top={top + ANSWER_TOP} bottom={insets.bottom + ANSWER_TOP} animate={!reducedMotion} />
+        <Conversation
+          turns={turns}
+          top={top + ANSWER_TOP}
+          bottom={insets.bottom + ANSWER_TOP}
+          animate={!reducedMotion}
+          onOpenCart={onOpenCart}
+          onOpenProduct={onOpenProduct}
+        />
       )}
 
       <View style={[styles.controls, { bottom: insets.bottom + CONTROLS_BOTTOM }]}>
@@ -315,7 +332,16 @@ export function Assistant({ onClose }: { onClose: () => void }) {
 }
 
 /** The requests and answers so far, newest at the bottom. Only the newest turn animates in. */
-function Conversation({ turns, top, bottom, animate }: { turns: Turn[]; top: number; bottom: number; animate: boolean }) {
+type ConversationProps = {
+  turns: Turn[];
+  top: number;
+  bottom: number;
+  animate: boolean;
+  onOpenCart: (cart: CartDetail) => void;
+  onOpenProduct: (cart: CartDetail, item: CartItem) => void;
+};
+
+function Conversation({ turns, top, bottom, animate, onOpenCart, onOpenProduct }: ConversationProps) {
   const scroll = useRef<ScrollViewInstance | null>(null);
   return (
     <ScrollView
@@ -342,6 +368,16 @@ function Conversation({ turns, top, bottom, animate }: { turns: Turn[]; top: num
                 {turn.failed ? 'I couldn’t get an answer. Tap to try again.' : turn.reply}
               </ThemedText>
             </Animated.View>
+            {/* Blocks the answer brought, in order, under the reply. */}
+            {turn.blocks?.map((block, blockIndex) => (
+              <Animated.View key={blockIndex} entering={newest ? ENTER.delay(160) : undefined}>
+                <CartCard
+                  cart={block.cart}
+                  onOpenCart={() => onOpenCart(block.cart)}
+                  onOpenProduct={(item) => onOpenProduct(block.cart, item)}
+                />
+              </Animated.View>
+            ))}
           </View>
         );
       })}

@@ -202,9 +202,21 @@ export type ProductSearchResponse = {
 /** One earlier turn of a `POST /chat` conversation. */
 export type ChatTurn = { role: 'user' | 'assistant'; content: string };
 
-/** `POST /chat`: the assistant's text reply. */
+/** `POST /chat` (legacy): the assistant's text reply. */
 export type ChatResponse = {
   reply: string;
   toolCalls: { toolName: string; input: unknown }[];
   model: string;
 };
+
+/** A cart the assistant shows (`show_cart`): exactly what `GET /carts/:id` returns. */
+export type CartBlock = { type: 'cart'; cart: CartDetail };
+
+/**
+ * Structured content in an answer, told apart by `type`. The backend will add types;
+ * the app draws the ones it knows and ignores the rest.
+ */
+export type ChatBlock = CartBlock | { type: string };
+
+/** `POST /chat/v2`: the text reply plus blocks to draw under it. */
+export type ChatV2Response = { reply: string; blocks: ChatBlock[] };
