@@ -13,6 +13,7 @@ import { fonts, radius, sizes, spacing, useColors } from '@/theme';
 import { CART_TILE_MIN_HEIGHT, CartTile } from './cart-tile';
 import { FeatureCartCard } from './feature-cart-card';
 import { AddCartTile } from './add-cart-tile';
+import { AskTitaButton } from '@/components/ask-tita-button';
 import { ScanFab } from '@/components/scan-fab';
 import { SearchBar } from './search-bar';
 
@@ -23,7 +24,7 @@ type HomeProps = {
   onSearch?: () => void;
   onScan?: () => void;
   onProfile?: () => void;
-  /** Tita's button in the search bar. */
+  /** The "Ask Tita" button, below Scan. */
   onAssistant?: () => void;
 };
 
@@ -68,7 +69,9 @@ export function Home({ onOpenCart, onAddCart, onSearch, onScan, onProfile, onAss
   const [featured, ...others] = cartList ?? [];
   const colorsById = cartColorsById(cartList ?? []);
   const gridItems: (CartSummary | 'new')[] = [...others, 'new'];
+  // "Ask Tita" at the bottom right, and Scan right above it, 12 dp apart.
   const fabBottom = insets.bottom + spacing.xl;
+  const scanBottom = fabBottom + sizes.fabExtended + spacing.md;
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -77,15 +80,14 @@ export function Home({ onOpenCart, onAddCart, onSearch, onScan, onProfile, onAss
           userName={user?.name ?? null}
           onSearchPress={onSearch}
           onProfilePress={onProfile}
-          onAssistantPress={onAssistant}
         />
       </View>
 
       <ScrollView
         contentContainerStyle={[
           styles.content,
-          // Room for the Scan button so it never covers the last row.
-          { paddingBottom: fabBottom + sizes.fabExtended + spacing.xl },
+          // Room for both buttons so they never cover the last row.
+          { paddingBottom: scanBottom + sizes.fabExtended + spacing.xl },
         ]}
         refreshControl={
           <RefreshControl refreshing={pulling} onRefresh={refresh} tintColor={colors.primary} colors={[colors.primary]} />
@@ -148,7 +150,8 @@ export function Home({ onOpenCart, onAddCart, onSearch, onScan, onProfile, onAss
         )}
       </ScrollView>
 
-      <ScanFab bottom={fabBottom} onPress={onScan} />
+      <ScanFab bottom={scanBottom} onPress={onScan} />
+      <AskTitaButton bottom={fabBottom} onPress={onAssistant} />
     </View>
   );
 }

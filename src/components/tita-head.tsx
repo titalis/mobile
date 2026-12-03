@@ -2,21 +2,26 @@ import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
 
 /**
  * Tita's own colours: the assistant's mascot looks the same in light and dark mode, like a
- * logo. Source: the "Assistant" boards and Home's search bar.
+ * logo. Source: the "Assistant" boards and "Home · Ask Tita below Scan".
  */
 export const titaColors = {
   yellow: '#FFC83D',
   red: '#E23B2E',
   leaf: '#8CD986',
   eyes: '#FFFFFF',
-  /** The white circle behind the sparkle on Home's button. */
-  badge: '#FFFFFF',
+  /** Home's "Ask Tita" button: dark green with a lighter circle behind the head. */
+  buttonBackground: '#003907',
+  buttonCircle: '#0A4A12',
+  buttonText: '#F5FFF3',
+  buttonBorder: 'rgba(255, 200, 61, 0.55)',
+  /** The small sparkle next to "Ask Tita". */
+  sparkleLight: '#FFE9A8',
   ink: '#14170F',
 } as const;
 
 /**
  * Tita's head, the assistant's icon: a yellow rounded square with a red top, two eyes, a
- * smile and a leaf. Used in the assistant's header and in Home's search bar.
+ * smile and a leaf. Used in the assistant's header and Home's "Ask Tita" button.
  */
 export function TitaHead({ size = 32 }: { size?: number }) {
   return (
