@@ -161,7 +161,7 @@ selectors or coordinates in this section.
 1. **Preconditions**, each one something a person can check: the backend is
    running and reachable from the device, which platform and device, whether
    a new dev build is needed, the signed-in state, and the data the steps
-   need, described by its role ("cart A: the Up next cart", "a product that
+   need, described by its role ("cart A: the main cart", "a product that
    is in neither cart") with a way to find it ("search for 'leche' and pick
    the first result").
 2. **Numbered steps**, each with:

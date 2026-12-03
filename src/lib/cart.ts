@@ -59,10 +59,10 @@ export function withFavorite<T extends Pick<CartSummary, 'id' | 'createdAt' | 'i
 
 /**
  * Each cart's pastel, by creation order, not by position on Home: a cart keeps
- * its color when it becomes the favorite and moves to the "Up next" card.
+ * its color when it becomes the favorite and moves to the "Main cart" card.
  * The second-oldest cart is Peach, then Butter, Sky, Mint in turn, as on the
  * App patterns board. The oldest is Mint: before favorites it was always the
- * green "Up next" card, so it never showed a pastel.
+ * green "Main cart" card, so it never showed a pastel.
  */
 export function cartColorsById(carts: Pick<CartSummary, 'id' | 'createdAt'>[]): Record<string, CartColorSet> {
   const colors: Record<string, CartColorSet> = {};

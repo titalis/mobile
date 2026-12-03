@@ -13,7 +13,7 @@ type FeatureCartCardProps = {
   onPress?: () => void;
 };
 
-/** The dark green "Up next" card: the user's favorite cart, or the oldest one when there's no favorite. */
+/** The dark green "Main cart" card: the user's favorite cart, or the oldest one when there's no favorite. */
 export function FeatureCartCard({ cart, onPress }: FeatureCartCardProps) {
   const colors = useColors();
   const totalLabel = estimateLabel(cart);
@@ -22,7 +22,7 @@ export function FeatureCartCard({ cart, onPress }: FeatureCartCardProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Up next${cart.isFavorite ? ', your favorite' : ''}: ${cart.name}, ${formatItemCount(cart.itemCount)}, estimated total ${totalLabel}${unpriced ? `, ${unpriced}` : ''}`}
+      accessibilityLabel={`Main cart${cart.isFavorite ? ', your favorite' : ''}: ${cart.name}, ${formatItemCount(cart.itemCount)}, estimated total ${totalLabel}${unpriced ? `, ${unpriced}` : ''}`}
       onPress={onPress}
       style={({ pressed }) => [styles.card, { backgroundColor: colors.feature }, pressed && styles.pressed]}
     >
@@ -30,7 +30,7 @@ export function FeatureCartCard({ cart, onPress }: FeatureCartCardProps) {
         <View style={styles.titles}>
           <View style={styles.eyebrowRow}>
             <ThemedText variant="labelMedium" style={[styles.eyebrow, { color: colors.featureLabel }]}>
-              Up next
+              Main cart
             </ThemedText>
             {cart.isFavorite ? <StarIcon size={14} filled color={colors.featureAccent} /> : null}
           </View>

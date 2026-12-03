@@ -19,7 +19,7 @@ import { useScanSession, type ScanResult } from './use-scan-session';
 import { VIEWFINDER_HEIGHT, Viewfinder, type ViewfinderState } from './viewfinder';
 
 type ScannerProps = {
-  /** The cart to scan into. Defaults to the "Up next" cart (the first one). */
+  /** The cart to scan into. Defaults to the main cart (the first one). */
   initialCartId?: string;
   onClose: () => void;
   onSearchInstead: () => void;
