@@ -23,7 +23,7 @@ This is the iOS and Android app, built with [Expo](https://expo.dev) and React N
   ```
 - **iOS:** Xcode on a Mac
 - The [backend](https://github.com/titalis/backend) running locally, on `http://localhost:3000` by default
-  - The voice assistant calls the backend's `POST /chat`, which needs `AI_GATEWAY_API_KEY` set on the backend. Without it, the assistant says it couldn't get an answer.
+  - The voice assistant calls the backend's `POST /chat/v2`, which needs `OPENAI_API_KEY` set on the backend (`503` without it). With `EXPO_PUBLIC_ASSISTANT_CHAT=v1` it uses the legacy `POST /chat` instead, which needs `AI_GATEWAY_API_KEY`. Without the key, the assistant says it couldn't get an answer.
 
 ### 1. Install
 
@@ -80,6 +80,7 @@ Don't create `.env.local`: it loads in both modes and overrides `.env.production
 | `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Google OAuth **Web** client ID. Google issues the ID token for this client |
 | `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | Google OAuth **iOS** client ID. Also generates the iOS URL scheme in `app.config.ts`, so changing it needs an iOS rebuild |
 | `EXPO_PUBLIC_APPLE_SIGN_IN` | Optional. `false` builds without Sign in with Apple and hides its button. Needed to install on your iPhone with a free (personal) Apple team, which can't sign that capability. Changing it needs `npx expo prebuild --clean --platform ios` |
+| `EXPO_PUBLIC_ASSISTANT_CHAT` | Optional. Which backend endpoint the voice assistant uses: `v2` (default, `POST /chat/v2`, text plus cart blocks) or `v1` (legacy `POST /chat`, text only), e.g. against a backend without `/chat/v2`. Built in at build time; restart Metro after changing it |
 
 ## Authentication
 

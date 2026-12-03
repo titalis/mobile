@@ -33,6 +33,8 @@ flowchart TD
   search -- "Add, with no carts" --> addCart
   cartDetail -- "Add an item (cartId)" --> search
   home -- "Ask the assistant (sparkle)" --> assistant["<b>/assistant</b><br/>Voice assistant<br/><i>full-screen modal</i>"]
+  assistant -- "Open cart (end of a cart's row)" --> cartDetail
+  assistant -- "product in a cart's row (cartId)" --> product
 
   classDef layout fill:#EDEEEB,stroke:#72796C,color:#1B1C18
   classDef screen fill:#FFFFFF,stroke:#1C6D23,color:#1B1C18
@@ -56,10 +58,10 @@ either `sign-in` or `(app)`, never both.
 | `/new-cart` | `src/app/(app)/new-cart.tsx` | Form sheet, fits content, grabber | None | "Add a cart" sheet → "Create a cart" (replaces it) |
 | `/add-cart` | `src/app/(app)/add-cart.tsx` | Form sheet, fits content, grabber | None | Home "Add cart" tile; "Back" in the join sheet (replaces it); search "Add" when you have no carts |
 | `/join` | `src/app/(app)/join.tsx` | Form sheet, fits content, grabber | `code?`: fills the field. Invite links use this path (see README, "Sharing a cart") | "Add a cart" sheet → "Join a cart" (replaces it) |
-| `/cart/[id]` | `src/app/(app)/cart/[id].tsx` | Stack, no header | `id`: the cart | Home cart cards ("Up next" and the grid); joining a cart (the join sheet closes first) |
+| `/cart/[id]` | `src/app/(app)/cart/[id].tsx` | Stack, no header | `id`: the cart | Home cart cards ("Up next" and the grid); joining a cart (the join sheet closes first); "Open" at the end of a cart in an assistant answer |
 | `/scanner` | `src/app/(app)/scanner.tsx` | Full-screen modal, slides up | `cartId?`: cart to scan into (default: the "Up next" cart) | Home "Scan" button; cart detail "Scan" button (with `cartId`) |
 | `/assistant` | `src/app/(app)/assistant.tsx` | Full-screen modal, fade, no header | None | Home search bar's sparkle button ("Ask the assistant") |
-| `/product/[id]` | `src/app/(app)/product/[id].tsx` | Stack, no header | `id`: the product; `cartId?`: the cart its bottom bar acts on. The list leaves the product in `rememberProduct` (`src/lib/product-summary.ts`) before opening it | Search result photo or name; cart detail item row (with `cartId`); scanner's scanned product (with `cartId`) |
+| `/product/[id]` | `src/app/(app)/product/[id].tsx` | Stack, no header | `id`: the product; `cartId?`: the cart its bottom bar acts on. The list leaves the product in `rememberProduct` (`src/lib/product-summary.ts`) before opening it | Search result photo or name; cart detail item row (with `cartId`); scanner's scanned product (with `cartId`); a product in a cart in an assistant answer (with `cartId`) |
 
 ## Highlighting changes in a PR
 
@@ -76,10 +78,10 @@ assigning the nodes your PR touches:
 
 Color new edges too. Edges are numbered from 0 in the order they're written
 in the diagram, so count to yours and add a `linkStyle` line. The graph above
-has edges 0–19, so the first edge a PR appends is 20:
+has edges 0–21, so the first edge a PR appends is 22:
 
 ```text
-  linkStyle 20 stroke:#1C6D23,stroke-width:3px
+  linkStyle 22 stroke:#1C6D23,stroke-width:3px
 ```
 
 Put a legend line under the diagram in the PR, e.g. "🟩 added · 🟧 changed ·

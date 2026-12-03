@@ -11,4 +11,10 @@ export const config = {
   },
   /** False when the build leaves out Sign in with Apple (see app.config.ts). */
   appleSignIn: process.env.EXPO_PUBLIC_APPLE_SIGN_IN !== 'false',
+  /**
+   * Which backend endpoint the voice assistant talks to: `v2` (`POST /chat/v2`, text plus
+   * blocks such as a cart) or `v1` (the legacy `POST /chat`, text only). Defaults to `v2`;
+   * set `EXPO_PUBLIC_ASSISTANT_CHAT=v1` to switch back, e.g. against an older backend.
+   */
+  assistantChat: (process.env.EXPO_PUBLIC_ASSISTANT_CHAT === 'v1' ? 'v1' : 'v2') as 'v1' | 'v2',
 } as const;
