@@ -118,7 +118,7 @@ export function AddToCartSheet({ visible, product, onClose, selectedCartId, onSe
               const entry = inCarts.find((c) => c.cartId === cart.id);
               const selected = selecting && cart.id === selectedCartId;
               const busy = pending === cart.id;
-              // The first cart is the dark green "Up next" card on Home.
+              // The first cart is the dark green "Main cart" card on Home.
               const tile =
                 index === 0
                   ? { background: colors.feature, ink: colors.featureLabel }

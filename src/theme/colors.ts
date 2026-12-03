@@ -65,10 +65,10 @@ export type ColorScheme = {
   // App patterns (canvas → "App patterns")
   /** White card: search bar, product cards, result rows, sheets. Pair with `shadows.card`. */
   card: string;
-  /** Dark green "Up next" feature card. */
+  /** Dark green "Main cart" feature card. */
   feature: string;
   onFeature: string;
-  /** Labels on the feature card ("UP NEXT"), progress fill. */
+  /** Labels on the feature card ("MAIN CART"), progress fill. */
   featureLabel: string;
   featureLabelMuted: string;
   /** The one warm accent allowed on the feature card. */

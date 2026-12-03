@@ -16,7 +16,7 @@ const MAX_AVATARS = 3;
 
 /**
  * Overlapping initials of a cart's first members, for the dark green surfaces
- * (the "Up next" card and the cart header). Hidden from screen readers: the
+ * (the "Main cart" card and the cart header). Hidden from screen readers: the
  * surrounding text names the members.
  */
 export function MemberAvatars({

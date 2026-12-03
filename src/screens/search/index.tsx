@@ -214,7 +214,7 @@ export function Search({ onBack, onNoCarts, onOpenProduct, cartId }: SearchProps
 /** "Adding to Roseti", with the cart's Home color: "Add" goes straight to that cart. */
 function AddingTo({ name, first, color }: { name: string; first: boolean; color: string | undefined }) {
   const colors = useColors();
-  // The first cart is the dark green "Up next" card on Home.
+  // The first cart is the dark green "Main cart" card on Home.
   const dot = first ? colors.feature : (color ?? colors.secondaryContainer);
   return (
     <View

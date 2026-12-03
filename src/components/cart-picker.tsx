@@ -38,7 +38,7 @@ export function CartPicker({ title, carts, selectedId, onPick, onCancel }: CartP
       <ScrollView style={styles.list} contentContainerStyle={styles.listContent}>
         {carts.map((cart, index) => {
           const selected = cart.id === selectedId;
-          // The first cart is the dark green "Up next" card on Home.
+          // The first cart is the dark green "Main cart" card on Home.
           const tile =
             index === 0
               ? { background: colors.feature, ink: colors.featureLabel }

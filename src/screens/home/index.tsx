@@ -64,8 +64,8 @@ export function Home({ onOpenCart, onAddCart, onSearch, onScan, onProfile, onAss
     }
   };
 
-  // Backend order: the favorite first (the "Up next" card), then the rest oldest first,
-  // so new carts go to the end of the grid. Without a favorite, the oldest cart is Up next.
+  // Backend order: the favorite first (the "Main cart" card), then the rest oldest first,
+  // so new carts go to the end of the grid. Without a favorite, the oldest cart is the main cart.
   const [featured, ...others] = cartList ?? [];
   const colorsById = cartColorsById(cartList ?? []);
   const gridItems: (CartSummary | 'new')[] = [...others, 'new'];

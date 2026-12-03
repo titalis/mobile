@@ -10,7 +10,7 @@ export const radius = {
   lg: 16, // cards, list groups, FAB
   card: 20, // white cards: result rows, product cards (App patterns)
   cartCard: 24, // pastel cart cards (App patterns)
-  xl: 28, // sheets, large FAB, the "Up next" feature card
+  xl: 28, // sheets, large FAB, the "Main cart" feature card
   full: 9999, // pill: buttons, steppers
 } as const;
 

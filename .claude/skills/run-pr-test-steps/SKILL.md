@@ -48,7 +48,7 @@ Element names in the steps are what the CLI selects on: the visible text, or the
 | Clear the field, then type | `scripts/clear-field.sh "desc=/^X$/"`, then `android input text`. Typing appends to what's there |
 | … and submit | `android input text "abc" "<selector>" --submit` |
 | Go back (Android: system back button) | `adb shell input keyevent 4`, **once**, then check the screen before pressing again (see below) |
-| Open {cart A} / the result | Tap its card by the start of its label, e.g. `desc=/^Up next: Roseti/`. List the elements first to find the label |
+| Open {cart A} / the result | Tap its card by the start of its label, e.g. `desc=/^Main cart: Roseti/`. List the elements first to find the label |
 | Copy from the share sheet / system dialog | System UI isn't part of the app's listing: use `scripts/ui.sh --all` to read it |
 | Swipe / drag a row (a quick move) | `adb shell input swipe x1 y x2 y <ms>`. Short and fast (e.g. 180 px in 60 ms) is a flick; slow (500 ms+) is a drag |
 | Drag and **hold** (to see the screen mid-gesture) | `adb shell input motionevent DOWN x y`, a few `MOVE x y` with short sleeps, capture the screen, then `UP x y`. Convert dp to px first: `adb shell wm density` (480 dpi → 1 dp = 3 px) |
