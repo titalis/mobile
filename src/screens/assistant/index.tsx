@@ -24,6 +24,7 @@ import { fonts, radius, sizes, spacing } from '@/theme';
 
 import { CartCard } from './cart-card';
 import { assistantColors as c } from './colors';
+import { EdgeFade } from './edge-fade';
 import { MicButton } from './mic-button';
 import { ThinkingDots } from './thinking-dots';
 import { Tita, TITA_SIZE as ORB_SIZE, type TitaFace } from './tita';
@@ -39,7 +40,12 @@ const ORB_TOP_SMALL = 76;
 const ORB_SMALL = 72;
 const GLOW_SIZE = 520;
 const TEXT_TOP = 410;
-const ANSWER_TOP = 168;
+/** The conversation scrolls between these: under small Tita, above the controls. */
+const ANSWER_TOP = 160;
+const ANSWER_BOTTOM = 168;
+/** Turns scrolling past an edge fade out over this many dp, instead of being cut off. */
+const TOP_FADE = 24;
+const BOTTOM_FADE = 16;
 const CONTROLS_BOTTOM = 28;
 
 /** Orb and glow move between their big and small places over 500 ms. */
@@ -303,7 +309,7 @@ export function Assistant({ onClose, onOpenCart, onOpenProduct }: AssistantProps
         <Conversation
           turns={turns}
           top={top + ANSWER_TOP}
-          bottom={insets.bottom + ANSWER_TOP}
+          bottom={insets.bottom + ANSWER_BOTTOM}
           animate={!reducedMotion}
           onOpenCart={onOpenCart}
           onOpenProduct={onOpenProduct}
@@ -346,44 +352,45 @@ type ConversationProps = {
 function Conversation({ turns, top, bottom, animate, onOpenCart, onOpenProduct }: ConversationProps) {
   const scroll = useRef<ScrollViewInstance | null>(null);
   return (
-    <ScrollView
-      ref={scroll}
-      style={[styles.conversation, { top, bottom }]}
-      contentContainerStyle={styles.conversationContent}
-      showsVerticalScrollIndicator={false}
-      onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: animate })}
-    >
-      {turns.map((turn, index) => {
-        const newest = index === turns.length - 1 && animate;
-        return (
-          <View key={index} style={styles.turn}>
-            <Animated.View entering={newest ? ENTER : undefined} style={styles.bubble}>
-              <ThemedText variant="bodyLarge" style={{ color: c.text }}>
-                “{turn.question}”
-              </ThemedText>
-            </Animated.View>
-            <Animated.View entering={newest ? ENTER.delay(80) : undefined} style={styles.answer}>
-              <View style={styles.avatar}>
-                <SparkleSmallIcon size={18} color={c.onAvatar} />
-              </View>
-              <ThemedText variant="bodyLarge" style={[styles.answerText, { color: turn.failed ? c.textMuted : c.text }]}>
-                {turn.failed ? 'I couldn’t get an answer. Tap to try again.' : turn.reply}
-              </ThemedText>
-            </Animated.View>
-            {/* Blocks the answer brought, in order, under the reply. */}
-            {turn.blocks?.map((block, blockIndex) => (
-              <Animated.View key={blockIndex} entering={newest ? ENTER.delay(160) : undefined}>
-                <CartCard
-                  cart={block.cart}
-                  onOpenCart={() => onOpenCart(block.cart)}
-                  onOpenProduct={(item) => onOpenProduct(block.cart, item)}
-                />
+    <EdgeFade top={TOP_FADE} bottom={BOTTOM_FADE} style={[styles.conversation, { top, bottom }]}>
+      <ScrollView
+        ref={scroll}
+        contentContainerStyle={styles.conversationContent}
+        showsVerticalScrollIndicator={false}
+        onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: animate })}
+      >
+        {turns.map((turn, index) => {
+          const newest = index === turns.length - 1 && animate;
+          return (
+            <View key={index} style={styles.turn}>
+              <Animated.View entering={newest ? ENTER : undefined} style={styles.bubble}>
+                <ThemedText variant="bodyLarge" style={{ color: c.text }}>
+                  “{turn.question}”
+                </ThemedText>
               </Animated.View>
-            ))}
-          </View>
-        );
-      })}
-    </ScrollView>
+              <Animated.View entering={newest ? ENTER.delay(80) : undefined} style={styles.answer}>
+                <View style={styles.avatar}>
+                  <SparkleSmallIcon size={18} color={c.onAvatar} />
+                </View>
+                <ThemedText variant="bodyLarge" style={[styles.answerText, { color: turn.failed ? c.textMuted : c.text }]}>
+                  {turn.failed ? 'I couldn’t get an answer. Tap to try again.' : turn.reply}
+                </ThemedText>
+              </Animated.View>
+              {/* Blocks the answer brought, in order, under the reply. */}
+              {turn.blocks?.map((block, blockIndex) => (
+                <Animated.View key={blockIndex} entering={newest ? ENTER.delay(160) : undefined}>
+                  <CartCard
+                    cart={block.cart}
+                    onOpenCart={() => onOpenCart(block.cart)}
+                    onOpenProduct={(item) => onOpenProduct(block.cart, item)}
+                  />
+                </Animated.View>
+              ))}
+            </View>
+          );
+        })}
+      </ScrollView>
+    </EdgeFade>
   );
 }
 
@@ -500,6 +507,8 @@ const styles = StyleSheet.create({
   },
   conversationContent: {
     paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.sm,
     gap: spacing.lg,
   },
   turn: {
