@@ -61,7 +61,7 @@ export type ColorScheme = {
   swipeDelete: string;
   swipeDeleteArmed: string;
   onSwipeDelete: string;
-  /** The sparkle "Ask the assistant" button in Home's search bar. Its icon is `primary`. */
+  /** Tita's button in Home's search bar: Tita's head on the assistant's dark green, in both modes. */
   assistantButton: string;
 
   // App patterns (canvas → "App patterns")
@@ -129,7 +129,7 @@ export const lightColors: ColorScheme = {
   swipeDelete: '#B72220', // E40
   swipeDeleteArmed: '#93000F', // E30
   onSwipeDelete: '#FFFFFF',
-  assistantButton: '#E3F5E0',
+  assistantButton: '#003907',
 
   card: '#FFFFFF',
   feature: '#003907', // P20
@@ -188,7 +188,7 @@ export const darkColors: ColorScheme = {
   swipeDelete: '#B72220', // E40, same as light
   swipeDeleteArmed: '#93000F', // E30
   onSwipeDelete: '#FFFFFF',
-  assistantButton: '#005310', // not on the canvas: primaryContainer, so the light icon stands out
+  assistantButton: '#003907', // same as light: the assistant screen's background
 
   // Not on the canvas (Light only). Dark choices are ours:
   card: '#1F201C', // surfaceContainer: shadows don't show on dark, so cards step up in tone

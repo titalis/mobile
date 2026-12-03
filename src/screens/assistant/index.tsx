@@ -16,16 +16,17 @@ import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import { useChat } from '@/api/assistant';
 import type { CartBlock, CartDetail, CartItem, ChatTurn } from '@/api/types';
-import { ArrowLeftIcon, KeyboardIcon, SparkleIcon, SparkleSmallIcon } from '@/components/icons';
+import { ArrowLeftIcon, KeyboardIcon, SparkleSmallIcon } from '@/components/icons';
 import { ThemedText } from '@/components/themed-text';
+import { TitaHead, TitaSparkle } from '@/components/tita-head';
 import { historyToSend, MAX_MESSAGE_LENGTH, withExchange } from '@/lib/chat-history';
 import { fonts, radius, sizes, spacing } from '@/theme';
 
 import { CartCard } from './cart-card';
 import { assistantColors as c } from './colors';
 import { MicButton } from './mic-button';
-import { Orb, ORB_SIZE } from './orb';
 import { ThinkingDots } from './thinking-dots';
+import { Tita, TITA_SIZE as ORB_SIZE, type TitaFace } from './tita';
 import { Transcript } from './transcript';
 import { Waveform, WAVEFORM_BARS, type VolumeSample } from './waveform';
 
@@ -62,9 +63,9 @@ type Stage =
 type Turn = { question: string; reply?: string; blocks?: CartBlock[]; failed?: boolean };
 
 /**
- * The voice assistant ("Assistant" boards). It listens in Spanish, shows the words as
- * they're recognised, sends the request to `POST /chat` with the earlier turns, and shows
- * the text reply. It never shows or changes a cart.
+ * The voice assistant, Tita ("Assistant" boards). It listens in Spanish, shows the words
+ * as they're recognised, sends the request to `/chat/v2` with the earlier turns, and shows
+ * the reply and any carts it brought. Tita's face follows the state.
  */
 type AssistantProps = {
   onClose: () => void;
@@ -236,8 +237,8 @@ export function Assistant({ onClose, onOpenCart, onOpenProduct }: AssistantProps
     return { opacity: 1 - dim.get() * 0.45, transform: [{ translateY: shift }, { scale }] };
   });
   const glowStyle = useAnimatedStyle(() => ({
-    // Board: the glow's centre moves from 230 to 120, and dims to 0.12 / 0.32.
-    opacity: 1 - dim.get() * (1 - 0.12 / 0.32),
+    // Board: the glow's centre moves from 230 to 120, and dims to 0.10 / 0.26.
+    opacity: 1 - dim.get() * (1 - 0.1 / 0.26),
     transform: [{ translateY: -110 * compact.get() }],
   }));
 
@@ -252,8 +253,8 @@ export function Assistant({ onClose, onOpenCart, onOpenProduct }: AssistantProps
         <Svg width={GLOW_SIZE} height={GLOW_SIZE}>
           <Defs>
             <RadialGradient id="glow" cx="50%" cy="50%" r="50%">
-              <Stop offset="0" stopColor={c.accent} stopOpacity={0.32} />
-              <Stop offset="0.62" stopColor={c.accent} stopOpacity={0} />
+              <Stop offset="0" stopColor={c.glow} stopOpacity={0.26} />
+              <Stop offset="0.62" stopColor={c.glow} stopOpacity={0} />
             </RadialGradient>
           </Defs>
           <Circle cx={GLOW_SIZE / 2} cy={GLOW_SIZE / 2} r={GLOW_SIZE / 2} fill="url(#glow)" />
@@ -270,15 +271,20 @@ export function Assistant({ onClose, onOpenCart, onOpenProduct }: AssistantProps
           <ArrowLeftIcon color={c.text} />
         </Pressable>
         <View style={styles.titleRow}>
-          <SparkleIcon size={18} color={c.accent} />
+          <View>
+            <TitaHead size={28} />
+            <View style={styles.titleSparkle}>
+              <TitaSparkle size={12} />
+            </View>
+          </View>
           <ThemedText variant="titleMedium" accessibilityRole="header" style={{ color: c.text }}>
-            Assistant
+            Ask Tita
           </ThemedText>
         </View>
       </View>
 
       <Animated.View style={[styles.orb, { top: top + ORB_TOP }, orbStyle]}>
-        <Orb fast={stage === 'listening' || stage === 'thinking'} />
+        <Tita fast={stage === 'listening' || stage === 'thinking'} face={faceFor(stage, retrying)} />
       </Animated.View>
 
       {stage !== 'answer' ? (
@@ -385,6 +391,21 @@ function Conversation({ turns, top, bottom, animate, onOpenCart, onOpenProduct }
   );
 }
 
+/** Tita's expression for each state. A failed answer is sad, like "didn't catch that". */
+function faceFor(stage: Stage, retrying: boolean): TitaFace {
+  switch (stage) {
+    case 'intro':
+    case 'listening':
+      return 'listening';
+    case 'thinking':
+      return 'thinking';
+    case 'answer':
+      return retrying ? 'sad' : 'happy';
+    case 'error':
+      return 'sad';
+  }
+}
+
 function texts(stage: Stage, denied: boolean, retrying: boolean, heard: boolean) {
   switch (stage) {
     case 'intro':
@@ -444,6 +465,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
+  },
+  titleSparkle: {
+    position: 'absolute',
+    top: -4,
+    right: -6,
   },
   pressed: {
     opacity: 0.7,
