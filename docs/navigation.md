@@ -32,7 +32,7 @@ flowchart TD
   cartDetail -. "Delete cart (dismissTo)" .-> home
   search -- "Add, with no carts" --> addCart
   cartDetail -- "Add an item (cartId)" --> search
-  home -- "Ask the assistant (sparkle)" --> assistant["<b>/assistant</b><br/>Voice assistant<br/><i>full-screen modal</i>"]
+  home -- "Ask Tita (search bar)" --> assistant["<b>/assistant</b><br/>Voice assistant<br/><i>full-screen modal</i>"]
   assistant -- "Open cart (end of a cart's row)" --> cartDetail
   assistant -- "product in a cart's row (cartId)" --> product
 
@@ -60,7 +60,7 @@ either `sign-in` or `(app)`, never both.
 | `/join` | `src/app/(app)/join.tsx` | Form sheet, fits content, grabber | `code?`: fills the field. Invite links use this path (see README, "Sharing a cart") | "Add a cart" sheet → "Join a cart" (replaces it) |
 | `/cart/[id]` | `src/app/(app)/cart/[id].tsx` | Stack, no header | `id`: the cart | Home cart cards ("Up next" and the grid); joining a cart (the join sheet closes first); "Open" at the end of a cart in an assistant answer |
 | `/scanner` | `src/app/(app)/scanner.tsx` | Full-screen modal, slides up | `cartId?`: cart to scan into (default: the "Up next" cart) | Home "Scan" button; cart detail "Scan" button (with `cartId`) |
-| `/assistant` | `src/app/(app)/assistant.tsx` | Full-screen modal, fade, no header | None | Home search bar's sparkle button ("Ask the assistant") |
+| `/assistant` | `src/app/(app)/assistant.tsx` | Full-screen modal, fade, no header | None | Home search bar's Tita button ("Ask Tita, your shopping assistant") |
 | `/product/[id]` | `src/app/(app)/product/[id].tsx` | Stack, no header | `id`: the product; `cartId?`: the cart its bottom bar acts on. The list leaves the product in `rememberProduct` (`src/lib/product-summary.ts`) before opening it | Search result photo or name; cart detail item row (with `cartId`); scanner's scanned product (with `cartId`); a product in a cart in an assistant answer (with `cartId`) |
 
 ## Highlighting changes in a PR

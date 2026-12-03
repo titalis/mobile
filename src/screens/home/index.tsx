@@ -23,7 +23,7 @@ type HomeProps = {
   onSearch?: () => void;
   onScan?: () => void;
   onProfile?: () => void;
-  /** The sparkle button in the search bar. */
+  /** Tita's button in the search bar. */
   onAssistant?: () => void;
 };
 

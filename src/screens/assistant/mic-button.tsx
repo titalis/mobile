@@ -23,7 +23,7 @@ type MicButtonProps = {
 };
 
 /**
- * The big round button. Listening: amber with a stop square and a pulsing ring (2.4 s,
+ * The big round button. Listening: yellow with a stop square and a yellow pulsing ring (2.4 s,
  * growing 22 dp and fading). Otherwise: cream with a mic.
  */
 export function MicButton({ listening, disabled = false, onPress }: MicButtonProps) {
@@ -39,7 +39,7 @@ export function MicButton({ listening, disabled = false, onPress }: MicButtonPro
   }, [listening, pulse, reducedMotion]);
 
   const ring = useAnimatedStyle(() => ({
-    opacity: listening ? 0.35 * (1 - pulse.get()) : 0,
+    opacity: listening ? 0.45 * (1 - pulse.get()) : 0,
     transform: [{ scale: 1 + (pulse.get() * 44) / SIZE }],
   }));
 
@@ -54,11 +54,11 @@ export function MicButton({ listening, disabled = false, onPress }: MicButtonPro
         onPress={onPress}
         style={({ pressed }) => [
           styles.button,
-          { backgroundColor: listening ? c.amber : c.cream },
+          { backgroundColor: listening ? c.listening : c.cream },
           pressed && styles.pressed,
         ]}
       >
-        {listening ? <StopIcon size={28} color={c.onAmber} /> : <MicIcon size={36} color={c.onCream} />}
+        {listening ? <StopIcon size={28} color={c.onListening} /> : <MicIcon size={36} color={c.onCream} />}
       </Pressable>
     </View>
   );
@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
     width: SIZE,
     height: SIZE,
     borderRadius: SIZE / 2,
-    backgroundColor: c.cream,
+    backgroundColor: c.listening,
   },
   button: {
     width: SIZE,

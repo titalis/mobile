@@ -15,7 +15,7 @@ export type VolumeSample = { level: number; n: number };
  * A scrolling waveform of what was heard, like a voice memo recorder. Each volume reading
  * becomes a bar on the right and moves left as new ones arrive, so the row shows the last
  * few seconds: louder sounds are taller bars, pauses are short ones. Before anything is
- * heard there are no bars. Every 5th reading is amber, and taller bars are more opaque
+ * heard there are no bars. Every 5th reading is red, the others yellow, and taller bars are more opaque
  * ("Assistant · listening" board).
  */
 export function Waveform({ samples }: { samples: SharedValue<VolumeSample[]> }) {
@@ -42,7 +42,7 @@ function Bar({ slot, samples }: { slot: number; samples: SharedValue<VolumeSampl
       // height doesn't re-lay out the row (and keeps its rounded ends, unlike scaleY).
       height: reducedMotion ? height : withTiming(height, { duration: 90 }),
       opacity: 0.55 + (height / MAX_HEIGHT) * 0.45,
-      backgroundColor: sample.n % 5 === 2 ? c.amber : c.accent,
+      backgroundColor: sample.n % 5 === 2 ? c.red : c.yellow,
     };
   });
   return (
