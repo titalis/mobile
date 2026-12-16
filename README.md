@@ -12,6 +12,10 @@ This is the iOS and Android app, built with [Expo](https://expo.dev) and React N
 | **Sign-in** | Google (native SDK) · Apple (coming soon) |
 | **Design** | Material 3–inspired tokens · Figtree · light and dark |
 
+## Walkthrough
+
+https://github.com/user-attachments/assets/1916a409-22f6-4b67-81d9-3676b6da442e
+
 ## Getting started
 
 ### Prerequisites
